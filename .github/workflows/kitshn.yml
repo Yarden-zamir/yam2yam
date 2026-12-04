@@ -12,5 +12,5 @@ permissions:
 jobs:
   kitshn:
     if: github.repository != 'Yarden-zamir/trek-site-template'
-    uses: Yarden-zamir/kitshn/.github/workflows/kitshn2-deploy.yml@main
+    uses: Yarden-zamir/kitshn/.github/workflows/kitshn-deploy.yml@main
     secrets: inherit
