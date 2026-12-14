@@ -9,18 +9,20 @@
   var T = {
     en: { none: 'No pictures for this day yet.', onMap: 'Show on map', est: 'place estimated from the time', night: 'night spot', high: 'high point', rain: 'rain', gusts: 'gusts', sun: 'sun',
       source: 'ERA5 reanalysis via Open-Meteo', hourly: 'hour by hour at the high point: temperature, bars rain mm', uploading: 'Uploading', done: 'done', failed: 'failed', retry: 'again…', skipped: 'already here', taken: 'taken', photo: 'picture', photos: 'pictures', layer: 'Pictures', zoomIn: 'zoom in for the pictures', download: 'Download',
+      readFailed: 'Journal data unavailable. Reload to edit.', conflict: 'This text changed. Copy your draft, then reopen the editor.',
       edit: 'Edit', save: 'Save', cancel: 'Cancel', emptyConfirm: 'Save an empty text?', signIn: 'Sign in to edit', signOut: 'Sign out', noEdit: 'no editing rights', cast: 'Cast to TV', siteRepo: 'This site on GitHub', templateRepo: 'Built from trek-site-template', comments: 'Comments', casting: 'Casting · stop', castHow: 'Open {url} in the TV’s browser, or mirror this screen from your phone or computer.', saved: 'saved', saveFail: 'could not save', editHint: 'A blank line ends a paragraph. Pictures on one line sit side by side; a picture on a line of its own gets a row of its own. [[map:Name|label]] links the map, [[gmaps:Place|label]] opens Google Maps.', noSite: 'this copy of the site takes no uploads or edits', preparing: 'preparing', cannotRead: 'this browser cannot read the file', tooLarge: 'too large',
       inGmaps: 'Open in Google Maps', openUrl: 'Open the site', addPic: 'Add a picture…', pickHint: 'Tap a picture to put it at the cursor; the outlined ones are already in the text.', addLog: 'Add to the log', removeLog: 'Remove from the log', hide: 'Hide picture', unhide: 'Show picture', cover: 'Use as the cover', uncover: 'Remove from the cover', captionEdit: 'Edit caption', setPlace: 'Set the place on the map', movePlace: 'Move the place on the map', placeHint: 'Tap the map where this picture was taken', captionPrompt: 'Caption (leave empty for none)', hidden: 'hidden', noText: 'This day has no text yet; the picture goes into a new paragraph.',
       codes: { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 48: 'freezing fog', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain', 71: 'light snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains', 80: 'showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'snow showers', 95: 'thunderstorm', 96: 'thunderstorm with hail', 99: 'thunderstorm with hail' } },
     he: { none: 'עדיין אין תמונות ליום הזה.', onMap: 'הצג במפה', est: 'המיקום משוער לפי השעה', night: 'לינה', high: 'נקודה גבוהה', rain: 'גשם', gusts: 'משבים', sun: 'שמש',
       source: 'ריאנליזה ERA5 דרך Open-Meteo', hourly: 'שעה אחר שעה בנקודה הגבוהה: טמפרטורה, עמודות גשם מ"מ', uploading: 'מעלה', done: 'הועלה', failed: 'נכשל', retry: 'מנסה שוב…', skipped: 'כבר כאן', taken: 'צולם', photo: 'תמונה', photos: 'תמונות', layer: 'תמונות', zoomIn: 'התקרבו כדי לראות את התמונות', download: 'הורדה',
+      readFailed: 'נתוני היומן לא זמינים. טענו מחדש כדי לערוך.', conflict: 'הטקסט השתנה. העתיקו את הטיוטה ופתחו שוב את העורך.',
       edit: 'עריכה', save: 'שמירה', cancel: 'ביטול', emptyConfirm: 'לשמור טקסט ריק?', signIn: 'כניסה לעריכה', signOut: 'יציאה', noEdit: 'בלי הרשאת עריכה', cast: 'שידור לטלוויזיה', siteRepo: 'האתר ב-GitHub', templateRepo: 'נבנה מ-trek-site-template', comments: 'תגובות', casting: 'משדר · עצירה', castHow: 'פתחו {url} בדפדפן של הטלוויזיה או שקפו את המסך מהטלפון או מהמחשב.', saved: 'נשמר', saveFail: 'השמירה נכשלה', editHint: 'שורה ריקה מסיימת פסקה. תמונות באותה שורה עומדות זו לצד זו, ותמונה בשורה משלה מקבלת שורה משלה. [[map:שם|כיתוב]] מקשר למפה, [[gmaps:מקום|כיתוב]] פותח ב-Google Maps.', noSite: 'העותק הזה של האתר לא מקבל העלאות ועריכות', preparing: 'מכין', cannotRead: 'הדפדפן הזה לא יכול לקרוא את הקובץ', tooLarge: 'גדול מדי',
       inGmaps: 'פתיחה ב-Google Maps', openUrl: 'פתיחת האתר', addPic: 'הוספת תמונה…', pickHint: 'הקישו על תמונה כדי להציב אותה במקום הסמן; המסומנות כבר בטקסט.', addLog: 'הוספה ליומן', removeLog: 'הסרה מהיומן', hide: 'הסתרת התמונה', unhide: 'הצגת התמונה', cover: 'שימוש כתמונת השער', uncover: 'הסרה מתמונת השער', captionEdit: 'עריכת כיתוב', setPlace: 'סימון המקום במפה', movePlace: 'הזזת המקום במפה', placeHint: 'הקישו על המפה במקום שבו צולמה התמונה', captionPrompt: 'כיתוב (ריק בלי כיתוב)', hidden: 'מוסתרות', noText: 'ליום הזה עוד אין טקסט; התמונה תיכנס לפסקה חדשה.',
       codes: { 0: 'בהיר', 1: 'בהיר ברובו', 2: 'מעונן חלקית', 3: 'מעונן', 45: 'ערפל', 48: 'ערפל קפוא', 51: 'טפטוף קל', 53: 'טפטוף', 55: 'טפטוף כבד', 56: 'טפטוף קפוא', 57: 'טפטוף קפוא', 61: 'גשם קל', 63: 'גשם', 65: 'גשם כבד', 66: 'גשם קפוא', 67: 'גשם קפוא', 71: 'שלג קל', 73: 'שלג', 75: 'שלג כבד', 77: 'גרגרי שלג', 80: 'ממטרים', 81: 'ממטרים', 82: 'ממטרים כבדים', 85: 'ממטרי שלג', 86: 'ממטרי שלג', 95: 'סופת רעמים', 96: 'סופת רעמים עם ברד', 99: 'סופת רעמים עם ברד' } }
   };
   var photos = [], hiddenPics = [], byId = {}, over = LOG.photos || {}, DAYS = LOG.days || {}, clusters = {}, layers = {};
   /* the static edits.json (a frozen log) is the base; the shared key edits.<user> of the Active Site lies over it */
-  var indexed = false, EDITS = { days: {}, photos: {} }, BASE_EDITS = {}, EDITS_URL = BASE + 'edits.json', EDITS_KEY = 'edits.' + USER;
+  var indexed = false, EDITS = { days: {}, photos: {} }, BASE_EDITS = {}, editVersion = null, readFailed = false, EDITS_KEY = 'edits.' + USER;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function langOf(el) { var w = el.closest('[lang]'); return w ? w.getAttribute('lang') : 'en'; }
   function visibleLang() { var w = document.querySelector('.wrap[lang]:not([hidden])'); return w ? w.getAttribute('lang') : 'en'; }
@@ -188,7 +190,7 @@
     lb.querySelector('.lbn').textContent = (i + 1) + ' / ' + cur.list.length;
     if (overlay === 'lb') { var u = new URL(location.href); if (u.searchParams.get('photo') !== p.id) { u.searchParams.set('photo', p.id); history.replaceState(history.state, '', u); } }
     lb.querySelector('[data-lb="prev"]').disabled = i === 0; lb.querySelector('[data-lb="next"]').disabled = i === cur.list.length - 1;
-    var pre = cur.list[i + 1]; if (pre) { var img = new Image(); img.src = src(pre.file); }
+    var pre = cur.list[i + 1]; if (pre && !isVideo(pre)) { var img = new Image(); img.src = src(pre.file); }
     castSync();
     document.dispatchEvent(new CustomEvent('trek:photo', { detail: { id: p.id, day: dayOf(p), video: isVideo(p) } }));
   }
@@ -333,7 +335,7 @@
   }
   /* Keep only public journal data for the trail. Identity and write rights always come from kitshn. */
   function snapshot(key, read) {
-    return read.then(function (data) { lsSet(key, data); return data; }, function () { return lsGet(key); });
+    return read.then(function (data) { lsSet(key, data); return data; }, function () { readFailed = true; return lsGet(key); });
   }
   function frozen(file) {
     if (!LOG.frozen) return Promise.resolve(null);
@@ -342,9 +344,19 @@
       return r.json();
     }));
   }
+  function checkEntry(entry) {
+    if (!entry || !Number.isSafeInteger(entry.version) || entry.version < 0 ||
+        (entry.version === 0 ? entry.value !== null : !entry.value || typeof entry.value !== 'object' || Array.isArray(entry.value))) {
+      throw new Error('Invalid journal entry');
+    }
+    return entry;
+  }
   function loadEdits() {
     var live = kit().then(function (k) {
-      return k ? snapshot(EDITS_KEY, k.kv(EDITS_KEY).get().then(function (e) { return e.value; })) : lsGet(EDITS_KEY);
+      return k ? snapshot(EDITS_KEY, k.kv(EDITS_KEY).get().then(checkEntry).then(function (e) {
+        editVersion = e.version;
+        return e.value;
+      })) : lsGet(EDITS_KEY);
     });
     return Promise.all([frozen('edits.json'), live]).then(function (r) { BASE_EDITS = r[0] || {}; setEdits(r[1]); });
   }
@@ -382,22 +394,26 @@
   }
   /* who is signed in (kitshn.me) and whether they may edit (use on the site card): the pencils, the long press and the
      upload show only for editors; everyone else sees a small sign-in line at the bottom */
-  var ME = { login: null, editor: false, auth: false };
+  var ME = { editor: false }, identity;
   function signInUrl() { return '/_kitshn/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash); }
   function whoami() {
-    return kit().then(function (k) { return k ? k.me().catch(function () { return null; }) : null; }).then(function (me) {
-      ME = { login: me && me.signedIn ? (me.name || me.principalId || '') : null, editor: !!(me && me.signedIn && me.canUse), auth: !!me };
-      document.body.classList.toggle('can-edit', ME.editor);  /* not 'editor': that class is the text editor's */
-      document.querySelectorAll('.wrap > .main').forEach(function (main) {
-        var lang = langOf(main), old = main.querySelector('.signin'); if (old) old.remove();
-        if (!ME.auth) return;
-        var p = document.createElement('p'); p.className = 'signin';
-        if (ME.login !== null) p.innerHTML = '<span>' + esc(ME.login) + (ME.editor ? '' : ' · ' + esc(T[lang].noEdit)) + '</span> <a href="/_kitshn/logout">' + esc(T[lang].signOut) + '</a>';
-        else p.innerHTML = '<a href="' + esc(signInUrl()) + '">' + esc(T[lang].signIn) + '</a>';
-        var ft = main.querySelector('.foot'); if (ft) main.insertBefore(p, ft); else main.appendChild(p);
-      });
-      if (window.gr52Dots) window.gr52Dots.refresh();
+    return kit().then(function (k) { return k ? k.me().catch(function () { return null; }) : null; });
+  }
+  function showIdentity(me) {
+    identity = me;
+    ME = { login: me && me.signedIn ? (me.name || me.principalId || '') : null,
+      editor: !!(me && me.signedIn && me.canUse && !readFailed && editVersion !== null) };
+    document.body.classList.toggle('can-edit', ME.editor);
+    document.querySelectorAll('.wrap > .main').forEach(function (main) {
+      var lang = langOf(main), old = main.querySelector('.signin'); if (old) old.remove();
+      if (!me) return;
+      var p = document.createElement('p'); p.className = 'signin';
+      var reason = me.canUse ? T[lang].readFailed : T[lang].noEdit;
+      if (ME.login !== null) p.innerHTML = '<span>' + esc(ME.login) + (ME.editor ? '' : ' · ' + esc(reason)) + '</span> <a href="/_kitshn/logout">' + esc(T[lang].signOut) + '</a>';
+      else p.innerHTML = '<a href="' + esc(signInUrl()) + '">' + esc(T[lang].signIn) + '</a>';
+      var ft = main.querySelector('.foot'); if (ft) main.insertBefore(p, ft); else main.appendChild(p);
     });
+    if (window.gr52Dots) window.gr52Dots.refresh();
   }
   /* an edit of the page (a day's text or tips, a section, a picture, the cover) → a merge patch of edits.<user> */
   function editPatch(body) {
@@ -423,11 +439,31 @@
     if (e && e.status === 403) return new Error(T[lang].noEdit);
     return e instanceof Error ? e : new Error(String(e));
   }
-  function postEdit(body, lang) {
-    return kit().then(function (k) {
-      if (!k) throw new Error(T[lang].noSite);
-      return k.kv(EDITS_KEY).patch(editPatch(body)).catch(function (e) { throw refused(e, lang); });
-    }).then(function (entry) { lsSet(EDITS_KEY, entry.value); setEdits(entry.value); return EDITS; });
+  function acceptEntry(entry) {
+    checkEntry(entry);
+    if (entry.version < editVersion) return;  /* another response arrived first */
+    editVersion = entry.version;
+    lsSet(EDITS_KEY, entry.value);
+    setEdits(entry.value);
+  }
+  async function postEdit(body, lang) {
+    var k = await kit();
+    if (!ME.editor) throw new Error(T[lang].readFailed);
+    var key = k.kv(EDITS_KEY);
+    for (var attempt = 0; ; attempt++) {
+      var patch = editPatch(typeof body === 'function' ? body() : body);
+      try {
+        acceptEntry(await key.patch(patch, { ifVersion: editVersion }));
+        return;
+      } catch (e) {
+        if (e.status !== 409 || !e.body || !e.body.current) throw refused(e, lang);
+        acceptEntry(e.body.current);
+        /* Refresh the panes behind open drafts. Only retry actions that can use the new text. */
+        document.querySelectorAll('.stage, [data-section]').forEach(function (el) { el._edited = el._editedTips = false; });
+        indexPhotos(Object.values(byId)); render();
+        if (typeof body !== 'function' || attempt >= 2) throw e;
+      }
+    }
   }
   function dayText(n, lang) {
     var e = EDITS.days[n] && EDITS.days[n].text && EDITS.days[n].text[lang];
@@ -518,9 +554,11 @@
     pane.innerHTML = linkPlaces(textOf(n, lang, kind).map(function (p) { return blocks(p, lang); }).join('\n'));
     if (kind === 'tips') st._editedTips = true; else st._edited = true;
   }
-  function saveText(key, texts, lang, kind) {
-    var body = typeof key === 'number' ? (kind === 'tips' ? { day: key, tips: texts } : { day: key, text: texts }) : { section: key, text: texts };
-    return postEdit(body, lang).then(function () {
+  function saveText(key, getTexts, lang, kind) {
+    return postEdit(function () {
+      var texts = getTexts();
+      return typeof key === 'number' ? (kind === 'tips' ? { day: key, tips: texts } : { day: key, text: texts }) : { section: key, text: texts };
+    }, lang).then(function () {
       if (typeof key === 'number') document.querySelectorAll('.stage[data-day="' + key + '"]').forEach(function (st) { if (kind === 'tips') st._editedTips = false; else st._edited = false; redrawLog(st, kind); });
       else document.querySelectorAll('[data-section="' + key + '"]').forEach(function (el) { el._edited = false; redrawSection(el); });
       render();
@@ -678,7 +716,11 @@
       if (act.getAttribute('data-act') === 'pick') { pickPicture(isDay ? n : null, lang, box); return; }
       var paras = box.value.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean), texts = {}; texts[lang] = paras;
       var msg = ed.querySelector('.msg'); msg.textContent = '…';
-      saveText(n, texts, lang, kind).then(function () { ed.remove(); b.classList.remove('on'); pane.hidden = false; editing(); }, function (err) { msg.textContent = T[lang].saveFail + ' (' + (err && err.message || err) + ')'; });
+      saveText(n, function () {
+        var current = textOf(n, lang, kind).join('\n\n');
+        if (current !== ed._orig && current !== paras.join('\n\n')) throw new Error(T[lang].conflict);
+        return texts;
+      }, lang, kind).then(function () { ed.remove(); b.classList.remove('on'); pane.hidden = false; editing(); }, function (err) { msg.textContent = T[lang].saveFail + ' (' + (err && err.message || err) + ')'; });
     });
   }
   /* long press on the day's text: the editor opens with the caret where the finger was. The rendered paragraph is found
@@ -733,13 +775,15 @@
   var PHOTO_TOKEN = function (id) { return new RegExp('\\s*\\[\\[photo:' + id + '\\]\\]', 'g'); };
   function inLog(n, id) { return Object.keys(DAYS[n] ? DAYS[n].text || {} : {}).concat(Object.keys(EDITS.days[n] && EDITS.days[n].text || {})).some(function (lang) { return dayText(n, lang).some(function (p) { return p.indexOf('[[photo:' + id + ']]') >= 0; }); }); }
   function togglePhoto(n, id, on, lang) {
-    var texts = {}, langs = Object.keys(T);
-    langs.forEach(function (l) {
-      var paras = dayText(n, l).map(function (p) { return p.replace(PHOTO_TOKEN(id), ''); }).map(function (p) { return p.trim(); }).filter(Boolean);
-      if (on) { if (paras.length) paras[paras.length - 1] += ' [[photo:' + id + ']]'; else paras.push('[[photo:' + id + ']]'); }
-      texts[l] = paras;
-    });
-    return saveText(n, texts, lang);
+    return saveText(n, function () {
+      var texts = {};
+      Object.keys(T).forEach(function (l) {
+        var paras = dayText(n, l).map(function (p) { return p.replace(PHOTO_TOKEN(id), ''); }).map(function (p) { return p.trim(); }).filter(Boolean);
+        if (on) { if (paras.length) paras[paras.length - 1] += ' [[photo:' + id + ']]'; else paras.push('[[photo:' + id + ']]'); }
+        texts[l] = paras;
+      });
+      return texts;
+    }, lang);
   }
   function setHidden(id, hide, lang) { return postEdit({ photo: id, hide: hide }, lang).then(function () { indexPhotos(Object.values(byId)); render(); }); }
   function editCaption(id, lang) {
@@ -933,10 +977,25 @@
   function sha1Id(buf) {
     return crypto.subtle.digest('SHA-1', buf).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 12); });
   }
-  /* the time and place in a JPEG's EXIF; {} when the file has none or is not a JPEG */
+  /* HEIC/HEIF store an EXIF item with a variable offset before its TIFF header.
+     Look for either byte order in the container. Skip false matches in compressed data. */
+  function heifInfo(buf) {
+    var bytes = new Uint8Array(buf), v = new DataView(buf);
+    for (var i = bytes.indexOf(42, 8); i !== -1 && i + 5 < bytes.length; i = bytes.indexOf(42, i + 1)) {
+      var start = v.getUint32(i - 2) === 0x49492A00 ? i - 2 : v.getUint32(i - 3) === 0x4D4D002A ? i - 3 : -1;
+      if (start < 0) continue;
+      try {
+        var info = tiffInfo(v, start);
+        if (info.taken || info.lat != null) return info;
+      } catch (e) { }
+    }
+    return {};
+  }
+  /* Read EXIF before native decoding strips the metadata. */
   function exifOf(buf) {
     try {
       var v = new DataView(buf), off = 2;
+      if (v.byteLength >= 12 && v.getUint32(4) === 0x66747970) return heifInfo(buf);  /* ftyp */
       if (v.getUint16(0) !== 0xFFD8) return {};
       while (off + 10 <= v.byteLength) {
         var marker = v.getUint16(off);
@@ -997,7 +1056,13 @@
   function frameOf(f) {
     return new Promise(function (ok, no) {
       var url = URL.createObjectURL(f), v = document.createElement('video'), timer = setTimeout(function () { done(new Error('timeout')); }, 30000);
-      function done(err, val) { clearTimeout(timer); URL.revokeObjectURL(url); v.removeAttribute('src'); if (err) no(err); else ok(val); }
+      function done(err, val) {
+        if (timer === null) { if (val) val.still.close(); return; }
+        clearTimeout(timer); timer = null;
+        v.onloadedmetadata = v.onseeked = v.onerror = null;
+        URL.revokeObjectURL(url); v.removeAttribute('src');
+        if (err) no(err); else ok(val);
+      }
       v.muted = true; v.playsInline = true; v.preload = 'auto';
       v.onloadedmetadata = function () { v.currentTime = Math.min(1, (v.duration || 0) / 2); };
       v.onseeked = function () { createImageBitmap(v).then(function (bmp) { done(null, { still: bmp, dur: isFinite(v.duration) ? Math.round(v.duration * 10) / 10 : null }); }, done); };
@@ -1005,35 +1070,34 @@
       v.src = url;
     });
   }
-  /* a file from a zip has no type, and kitshn serves a file inline only with a video type */
+  /* A ZIP or file picker can omit the type or send a generic one. Inline playback needs video/*. */
   function videoType(name) {
     var ext = (name.split('.').pop() || '').toLowerCase();
     return { mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', mkv: 'video/x-matroska' }[ext] || 'video/mp4';
   }
   /* one picture or video → its row (rec) and the files to send under rec's keys. fields: the sidecar's time and place */
-  function prepare(f, fields, lang) {
-    var video = VID.test(f.name) || /^video\//.test(f.type);
-    if (f.size > MAX_BYTES) return Promise.reject(new Error(T[lang].tooLarge));
-    return f.arrayBuffer().then(function (buf) {
-      return Promise.all([sha1Id(buf), video ? videoInfo(f) : exifOf(buf), video ? frameOf(f) : createImageBitmap(f).then(function (b) { return { still: b }; })]);
-    }).catch(function (e) { throw e && e.message === T[lang].tooLarge ? e : new Error(T[lang].cannotRead); }).then(function (r) {
-      var id = r[0], info = r[1], still = r[2].still, rec = { id: id, user: USER, name: f.name.slice(0, 80), taken: null, lat: null, lon: null };
-      /* the picture's own EXIF wins; for a video the sidecar wins, because the page already turned its clock into local time */
-      ['taken', 'lat', 'lon', 'alt'].forEach(function (k) {
-        var mine = info[k], side = (fields || {})[k] == null || fields[k] === '' ? null : (k === 'taken' ? fields[k] : Math.round(+fields[k] * 1e6) / 1e6);
-        rec[k] = video ? (side != null ? side : mine != null ? mine : null) : (mine != null ? mine : side);
-      });
-      if (rec.taken && !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(rec.taken)) rec.taken = null;
-      return jpeg(still, video ? 1280 : 2000, false, 0.86).then(function (web) {
-        return Promise.all([jpeg(web.canvas, 800, false, 0.82), jpeg(web.canvas, 200, true, 0.78)]).then(function (s) {
-          rec.w = web.canvas.width; rec.h = web.canvas.height;
-          var files = { thumb: s[0].blob, small: s[1].blob };
-          if (video) { rec.kind = 'video'; rec.dur = r[2].dur; files.file = f.type ? f : new File([f], f.name, { type: videoType(f.name) }); files.poster = web.blob; }
-          else files.file = web.blob;
-          return { rec: rec, files: files };
-        });
-      });
+  async function prepare(f, id, buf, fields, lang) {
+    var video = VID.test(f.name) || f.type.startsWith('video/');
+    if (video && !f.type.startsWith('video/')) f = new File([f], f.name, { type: videoType(f.name) });
+    var metadata = video ? videoInfo(f) : exifOf(buf);
+    var rec = { id: id, user: USER, name: f.name.slice(0, 80), taken: null, lat: null, lon: null };
+    var frame, web;
+    try { frame = video ? await frameOf(f) : { still: await createImageBitmap(f) }; }
+    catch (e) { throw new Error(T[lang].cannotRead); }
+    try { web = await jpeg(frame.still, video ? 1280 : 2000, false, 0.86); }
+    finally { frame.still.close(); }
+    var info = await metadata;
+    /* Prefer the original photo EXIF. Video sidecars already use the trek's local time. */
+    ['taken', 'lat', 'lon', 'alt'].forEach(function (k) {
+      var mine = info[k], side = (fields || {})[k] == null || fields[k] === '' ? null : (k === 'taken' ? fields[k] : Math.round(+fields[k] * 1e6) / 1e6);
+      rec[k] = video ? (side != null ? side : mine != null ? mine : null) : (mine != null ? mine : side);
     });
+    if (rec.taken && !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(rec.taken)) rec.taken = null;
+    var sizes = await Promise.all([jpeg(web.canvas, 800, false, 0.82), jpeg(web.canvas, 200, true, 0.78)]);
+    rec.w = web.canvas.width; rec.h = web.canvas.height;
+    var files = { thumb: sizes[0].blob, small: sizes[1].blob, file: video ? f : web.blob };
+    if (video) { rec.kind = 'video'; rec.dur = frame.dur; files.poster = web.blob; }
+    return { rec: rec, files: files };
   }
   /* a call of kitshn, tried again twice on a network failure or a 5xx */
   function retried(call, tries) {
@@ -1042,8 +1106,8 @@
       throw e;
     });
   }
-  /* A lost reply can leave a committed row. Only discard files after a definite refusal or a
-     competing row. If even the read fails, leave the files intact for the next visit. */
+  /* The caller deletes the IDs left in sent. Keep the files on a match or an unknown
+     result. A refusal, a missing row or a competing row leaves our IDs for cleanup. */
   async function publish(col, rowId, rec, sent) {
     rec.uploads = sent.slice();
     var uncertain = false;
@@ -1055,46 +1119,51 @@
         });
       }, 2);
     } catch (e) {
-      if (!uncertain && e.status !== 409) throw e;
+      if (!uncertain && (e.status !== 409 || e.code === 'full')) throw e;
       var saved;
       try { saved = (await col.get(rowId)).data; }
-      catch (readError) { sent.length = 0; throw readError; }
+      catch (readError) {
+        if (readError.status !== 404) sent.length = 0;
+        throw e;
+      }
+      if (!saved || typeof saved.file !== 'string' || !saved.file) { sent.length = 0; throw e; }
       if (saved.file !== rec.file) return 'skip';
     }
     sent.length = 0;
     return 'done';
   }
-  function send(f, fields, row, lang) {
-    /* The content id catches renamed files, including the frozen originals. */
+  async function rowExists(col, rowId) {
+    try { await col.get(rowId); return true; }
+    catch (e) { if (e.status === 404) return false; throw e; }
+  }
+  async function send(f, fields, row, lang) {
     function say(s) { row.textContent = f.name + ' · ' + s; }
     var sent = [], k;
-    return kit().then(function (sdk) {
-      if (!sdk) throw new Error(T[lang].noSite);
-      k = sdk; say(T[lang].preparing);
-      return prepare(f, fields, lang);
-    }).then(function (item) {
-      var col = k.collection('photos'), rowId = USER + '-' + item.rec.id, keys = Object.keys(item.files);
-      if (byId[item.rec.id]) return 'skip';
-      return col.get(rowId).then(function () { return 'skip'; }, function (e) {
-        if (e.status !== 404) throw e;
-        return keys.reduce(function (chain, key, i) {
-          return chain.then(function () {
-            say(T[lang].uploading + ' ' + (i + 1) + ' / ' + keys.length);
-            var blob = item.files[key], name = key === 'file' && item.rec.kind === 'video' ? f.name : item.rec.id + { file: '.jpg', poster: '.jpg', thumb: '.t.jpg', small: '.s.jpg' }[key];
-            return retried(function () { return k.upload(blob, { filename: name }); }, 2).then(function (u) { sent.push(u.id); item.rec[key] = u.url; });
-          });
-        }, Promise.resolve()).then(function () {
-          return publish(col, rowId, item.rec, sent);
-        });
-      });
-    }).then(function (how) {
+    try {
+      k = await kit();
+      if (!k) throw new Error(T[lang].noSite);
+      say(T[lang].preparing);
+      if (f.size > MAX_BYTES) throw new Error(T[lang].tooLarge);
+      var buf = await f.arrayBuffer(), id = await sha1Id(buf);
+      var col = k.collection('photos'), rowId = USER + '-' + id, how = 'skip';
+      /* Check the archive and live rows before decoding even a renamed file. */
+      if (!byId[id] && !await rowExists(col, rowId)) {
+        var item = await prepare(f, id, buf, fields, lang), keys = Object.keys(item.files);
+        for (const [i, key] of keys.entries()) {
+          say(T[lang].uploading + ' ' + (i + 1) + ' / ' + keys.length);
+          const name = key === 'file' && item.rec.kind === 'video' ? f.name : id + { file: '.jpg', poster: '.jpg', thumb: '.t.jpg', small: '.s.jpg' }[key];
+          var u = await retried(function () { return k.upload(item.files[key], { filename: name }); }, 2);
+          sent.push(u.id); item.rec[key] = u.url;
+        }
+        how = await publish(col, rowId, item.rec, sent);
+      }
       say(how === 'skip' ? T[lang].skipped : T[lang].done);
       return how;
-    }, function (e) {
+    } catch (e) {
       var err = refused(e, lang); say(T[lang].failed + ' (' + err.message.slice(0, 80) + ')'); row.className = 'bad'; return 'failed';
-    }).finally(function () {
-      return Promise.all(sent.map(function (id) { return k.deleteUpload(id).catch(function () { }); }));
-    });
+    } finally {
+      await Promise.all(sent.map(function (id) { return k.deleteUpload(id).catch(function () { }); }));
+    }
   }
   function pool(items, n, work) {
     /* run work(item) over the list, n at a time, in order of start */
@@ -1106,6 +1175,7 @@
   var PARALLEL = 3;
   document.querySelectorAll('.upload input[type=file]').forEach(function (input) {
     input.addEventListener('change', function () {
+      if (!ME.editor) return;
       var files = Array.prototype.slice.call(input.files), list = input.closest('.upload').querySelector('.uplist'), lang = langOf(input);
       function rowFor(name) { var row = document.createElement('div'); row.textContent = name + ' · ' + T[lang].uploading + ' 0 %'; list.appendChild(row); return row; }
       function summary(row, name, sent, skipped, failed) {
@@ -1130,7 +1200,10 @@
               .then(function () { summary(zrow, z.name, sent, skipped, failed); }, function (e) { zrow.textContent = z.name + ' · ' + T[lang].failed + ' (' + (e && e.message || e) + ')'; });
           });
         }, Promise.resolve());
-      }).then(loadIndex).then(indexPhotos).then(render);
+      }).then(loadIndex).then(function (records) {
+        if (readFailed) showIdentity(identity);
+        else { indexPhotos(records); render(); }
+      });
       input.value = '';
     });
   });
@@ -1401,7 +1474,7 @@
 
   /* ---- boot ---- */
   Promise.all([loadEdits(), loadIndex(), whoami()]).then(function (r) {
-    indexPhotos(r[1]); render();
+    indexPhotos(r[1]); showIdentity(r[2]); render();
     var id = new URL(location.href).searchParams.get('photo'), p = id && byId[id]; if (!p) return;
     var n = dayOf(p), list = photos.filter(function (x) { return dayOf(x) === n; }), i = Math.max(0, list.indexOf(p));
     var st = n != null && document.querySelector('.wrap:not([hidden]) .stage[data-day="' + n + '"]'); if (st) st.scrollIntoView({ block: 'start' });

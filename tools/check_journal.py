@@ -26,6 +26,84 @@ args = parser.parse_args()
 origin = f"http://127.0.0.1:{args.port}"
 
 
+def check_reads(page, lang):
+    # Let identity finish while both reads wait, then release each separately.
+    page.add_init_script("""
+      const sendRequest = window.fetch;
+      window.fetch = async (url, init) => {
+        const path = String(url);
+        const read = path.includes('/kv/edits.') ? 'edits' : path.includes('/data/photos?') ? 'index' : null;
+        if (read && init?.method === 'GET') {
+          if (sessionStorage.fail === read) return new Response('', {status:503});
+          if (sessionStorage.gate) await new Promise(ok => window[read + 'Ready'] = ok);
+        }
+        const r = await sendRequest(url,init);
+        if (path.endsWith('/_kitshn/me')) window.meReady = true;
+        return r;
+      };
+    """)
+    wrap = page.locator("#" + lang)
+    page.evaluate("sessionStorage.gate = 'yes'")
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_function("!!(window.meReady && window.editsReady && window.indexReady)")
+    first, second = ("edits", "index") if lang == "en" else ("index", "edits")
+    with page.expect_response(lambda r: ("/kv/edits." if first == "edits" else "/data/photos?") in r.url):
+        page.evaluate(first + "Ready()")
+    expect(wrap.locator(".upload")).to_be_hidden()
+    expect(wrap.locator(".editbtn").first).to_be_hidden()
+    page.evaluate(second + "Ready()")
+    expect(wrap.locator(".upload")).to_be_visible()
+    page.evaluate("sessionStorage.removeItem('gate')")
+    for read in ("edits", "index"):
+        page.evaluate("read => sessionStorage.fail = read", read)
+        page.reload(wait_until="domcontentloaded")
+        expect(wrap.locator(".signin")).to_contain_text("Reload" if lang == "en" else "טענו מחדש")
+        expect(wrap.locator(".upload")).to_be_hidden()
+        expect(wrap.locator(".editbtn").first).to_be_hidden()
+    page.evaluate("sessionStorage.removeItem('fail')")
+    print(lang, "pending and failed reads kept the editor closed")
+
+
+def check_conflicts(page, stage, lang, pid):
+    page.evaluate("""async () => {
+      window.key = (await import('/_kitshn/sdk.js')).default.kv('edits.' + LOG.user);
+      window.otherEdit = text => key.patch({days:{1:{text}}});
+    }""")
+    tile = stage.locator(f'.tile[data-photo="{pid}"]')
+    token = " [[photo:" + pid + "]]"
+    for action in ("remove", "add"):
+        tile.dispatch_event("contextmenu")
+        before = {l: [l + action + (token if action == "remove" else "")] for l in ("en", "he")}
+        other = page.evaluate("text => otherEdit(text)", before)
+        with page.expect_response(lambda r: r.request.method == "PATCH" and r.status == 200) as saved:
+            page.locator(f'.sheet [data-k="{action}"]').click()
+        assert saved.value.request.headers["if-match"] == f'"v{other["version"]}"'
+        assert saved.value.json()["value"]["days"]["1"]["text"] == {
+            l: [l + action + (token if action == "add" else "")] for l in ("en", "he")
+        }
+    stage.locator('[data-tab="log"]').click()
+    stage.locator("[data-edit]").click()
+    box = stage.locator(".edbox")
+    box.fill("Local draft")
+    page.evaluate("lang => otherEdit({[lang]:['Concurrent text']})", lang)
+    stage.locator('[data-act="save"]').click()
+    expect(stage.locator(".editor .msg")).to_contain_text("Copy" if lang == "en" else "העתיקו")
+    expect(box).to_contain_text("Local draft")
+    assert page.evaluate("async l => (await key.get()).value.days[1].text[l]", lang) == ["Concurrent text"]
+    stage.locator('[data-act="cancel"]').click()
+    expect(stage.locator('[data-pane="log"]')).to_contain_text("Concurrent text")
+    stage.locator("[data-edit]").click()
+    box.fill("My edit")
+    peer = "he" if lang == "en" else "en"
+    page.evaluate("l => otherEdit({[l]:['Other language']})", peer)
+    stage.locator('[data-act="save"]').click()
+    expect(stage.locator(".editor")).to_have_count(0)
+    assert page.evaluate("async () => (await key.get()).value.days[1].text") == {
+        lang: ["My edit"], peer: ["Other language"]
+    }
+    print(lang, "concurrent drafts and bilingual photo changes passed")
+
+
 def check(page, lang):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
@@ -118,8 +196,13 @@ def check(page, lang):
     for key in ("file", "small", "thumb"):
         assert page.request.get(origin + row[key]).body().startswith(b"\xff\xd8")
     print(lang, "ZIP with lost reply recovered in", round(time.monotonic() - start, 2), "seconds")
+    page.evaluate("""() => {
+      const decode = window.createImageBitmap;
+      window.createImageBitmap = input => { window.decodedAgain = true; return decode(input); };
+    }""")
     upload.set_input_files(pic)
     expect(wrap.locator(".uplist")).to_contain_text("already here" if lang == "en" else "כבר כאן")
+    assert not page.evaluate("window.decodedAgain")
     stage.locator('[data-tab="pics"]').click()
     tile.click()
     expect(page.locator("#lightbox")).to_be_visible()
@@ -154,12 +237,22 @@ def check(page, lang):
     plan = "/plan/" if TREK.get("story") else "/"
     wrap.locator(f'nav.toc a[href="{plan}?lang={lang}"]').click()
     page.wait_for_function("!!window.gr52Data && !!window.gr52Snapshot")
+    page.context.set_offline(False)
+    page.goto(origin + JOURNAL + "?lang=" + lang, wait_until="domcontentloaded")
+    expect(wrap.locator(".upload")).to_be_visible()
+    check_conflicts(page, stage, lang, pid)
+    if lang == "en":
+        page.evaluate((ROOT / "tools/check_media.js").read_text(), pid)
+        print("media, duplicate, row failure and cleanup checks passed")
+    check_reads(page, lang)
     assert not errors, errors
     print(lang, "duplicate, lightbox, save retry, online and offline reload passed")
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(channel="chrome")
+    browser = playwright.chromium.launch(
+        channel="chrome", args=["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--no-proxy-server"]
+    )
     for language, width, height in [("en", 1440, 900), ("he", 390, 844)]:
         tab = browser.new_page(
             viewport={"width": width, "height": height}, is_mobile=width < 500, has_touch=width < 500
