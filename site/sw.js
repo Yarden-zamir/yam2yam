@@ -1,13 +1,13 @@
 /* Offline: precache the page and its data; cache map tiles and fonts as they are used or saved. */
-var VERSION = 'yam2yam-22f822cfd9c9';
-var PRECACHE = ["/", "/route.gpx", "/map.js?v=2528a19dd9", "/trip.js?v=9a65a731ab", "/vendor/leaflet.min.js?v=5c9aecfc30", "/vendor/leaflet-rotate.umd.min.js?v=543dab62fe", "/vendor/images/layers.png", "/vendor/images/layers-2x.png", "/manifest.webmanifest", "/icon.svg", "/maps/east.webp", "/maps/overview.webp", "/maps/west.webp"];
+var VERSION = 'yam2yam-c11a254683c9';
+var PRECACHE = ["/", "/route.gpx", "/log.js?v=b459c413ca", "/map.js?v=2528a19dd9", "/trip.js?v=9a65a731ab", "/vendor/leaflet.min.js?v=5c9aecfc30", "/vendor/leaflet-rotate.umd.min.js?v=543dab62fe", "/vendor/images/layers.png", "/vendor/images/layers-2x.png", "/manifest.webmanifest", "/icon.svg", "/log/yarden-zamir/", "/maps/east.webp", "/maps/overview.webp", "/maps/west.webp"];
 self.addEventListener('install', function (e) {
   /* cache: 'reload' bypasses the browser's HTTP cache, so a new version never precaches a stale file */
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(PRECACHE.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'tiles' && k !== 'fonts' && k !== 'weather'; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'tiles' && k !== 'fonts' && k !== 'weather' && k !== 'uploads'; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 function cacheFirst(cacheName, req) {
@@ -30,9 +30,13 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst('fonts', e.request).catch(function () { return Response.error(); })); return; }
-  /* the GitHub sign-in (its redirects go to github.com, which a fetch here cannot follow) and "who am I" (per visitor,
-     never cached): straight to the network, the browser handles them as if there were no worker */
-  if (url.origin === location.origin && (url.pathname.startsWith('/auth/') || /^\/log\/[^/]+\/whoami\/?$/.test(url.pathname))) return;
+  /* the kitshn Active Site: an upload never changes under its id, so it comes from the cache (a range request of a
+     video goes to the network as is); the client, the sign-in, the rows and the keys are per visitor and live, so
+     they go straight to the network, as if there were no worker */
+  if (url.origin === location.origin && url.pathname.startsWith('/_kitshn/')) {
+    if (url.pathname.startsWith('/_kitshn/uploads/') && !e.request.headers.has('range')) e.respondWith(cacheFirst('uploads', e.request));
+    return;
+  }
   if (url.origin === location.origin) {
     /* the trip log's index and edits change on the page itself: network first, the cache only offline;
        everything else is served from the cache while the network refreshes it for next time */

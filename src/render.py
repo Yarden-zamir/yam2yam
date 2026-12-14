@@ -41,7 +41,10 @@ def cover_of(spec, user: str | None = None) -> dict | None:
         src = f"/log/{user}/photos/{spec['photo']}.jpg"
     if not src:
         return None
-    return {"src": src, "y": str(spec.get("y") or "50%"), "photo": spec.get("photo")}
+    cover = {"src": src, "y": str(spec.get("y") or "50%"), "photo": spec.get("photo")}
+    if spec.get("thumb"):
+        cover["thumb"] = spec["thumb"]
+    return cover
 
 
 def cover_html(cover: dict | None) -> tuple[str, str, str]:
@@ -52,6 +55,8 @@ def cover_html(cover: dict | None) -> tuple[str, str, str]:
     # a log picture has an 800 px version beside it (<id>.t.jpg): screens up to about 1.9x take it; the rest take the full one
     srcset = (f' srcset="{esc(cover["src"][:-4])}.t.jpg 800w, {esc(cover["src"])} 1500w" sizes="100vw"'
               if cover.get("photo") and cover["src"].endswith(f'/{cover["photo"]}.jpg') else "")
+    if cover.get("thumb"):
+        srcset = f' srcset="{esc(cover["thumb"])} 800w, {esc(cover["src"])} 2000w" sizes="100vw"'
     return ('<header class="cover">',
             f'  <div class="mast" style="--cover-y:{esc(cover["y"])}"><img class="coverimg" src="{esc(cover["src"])}"{srcset} alt="" fetchpriority="high" decoding="async">',
             "  </div>")
@@ -128,8 +133,9 @@ def render_lang(lang: str, c: dict, trek: dict, prefix: str) -> str:
     o = [x for x in o if x != ""]
     for f in c.get("facts", [])[:6]:
         o.append(f'    <div><b>{txt(f["value"])}</b><span>{txt(f["label"])}</span></div>')
+    journal = "Trip log" if lang == "en" else "יומן מסע"
     ids = ["plan", "maps", "rules", "tech", "practical", "links"]
-    o += ["  </div>", '  <nav class="toc" aria-label="Sections">' + "".join(f'<a href="#{prefix}{i}">{txt(t)}</a>' for i, t in zip(ids, L["toc"])) + f'<a href="{gpx}" download>{L["gpx"]}</a></nav>', "</header>", ""]
+    o += ["  </div>", '  <nav class="toc" aria-label="Sections">' + "".join(f'<a href="#{prefix}{i}">{txt(t)}</a>' for i, t in zip(ids, L["toc"])) + f'<a href="{gpx}" download>{L["gpx"]}</a><a href="/log/{trek["journal"]}/?lang={lang}">{journal}</a></nav>', "</header>", ""]
     # plan
     o += [h2(1, "plan", c.get("plan_title") or ("The plan" if lang == "en" else "התוכנית")), f"<p>{txt(c.get('plan_intro', ''))}</p>",
           f'<p class="planbar"><span class="snapstatus">{txt(c.get("snapshot_hint") or L["snapshot_hint"])}</span></p>']

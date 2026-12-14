@@ -21,21 +21,38 @@ The site is built from [trek-site-template](https://github.com/Yarden-zamir/trek
 
 ## This repo
 
-- `trek.json`: the trek's config: the route, the waypoints (nights, water, escapes, notes) and the places.
+- `trek.json` sets the route, waypoints and place names. The `journal` field names the log beside the plan.
 - `content.yaml`: the page text, in English and Hebrew.
 - `research/`: the findings from OpenStreetMap, the climate on the dates, and the holiday calendar (Rosh Hashana falls on this weekend).
 - `site/`: the built site. The GPX is in `site/`.
-- `src/`, `site/*.js`, `tools/`, `uploader/`, `container/`, `compose.yml`: these come from the template. Change them there, then copy them here.
+- `log/yarden-zamir/log.yaml` holds the arrival date and four walk dates. The journal uses the plan’s day titles in both languages.
+- `src/` and `tools/` build and check the site. The browser runs `site/map.js`, `site/trip.js` and `site/log.js`.
+
+## Trip log
+
+Open [the trip log](https://yam2yam.yarden-zamir.com/log/yarden-zamir/). The plan stays on the front page. Choose **Trip log** or **יומן מסע** to open the journal.
+
+Everyone can read the log. Family members with `use` on the site card can sign in at the foot of the page.
+
+- Select a pencil to edit the current language. Choose **Save** to publish.
+- Choose **Upload pictures** for photos, videos or a Google Photos ZIP. The date and location come from the file or its sidecar.
+- Hold a picture or right-click it to edit its caption, set its location, choose a cover or hide it.
+- To insert an undated picture, open the day’s editor and choose **Add a picture**.
+
+Open the pages and pictures online before a trip. The browser keeps a local copy for offline use when storage permits.
+Edits and uploads require a connection. See [the deployment notes](kitshn.md) for limits and local tests.
 
 ## Update the site
 
 ```sh
-uv run src/build.py        # rebuild site/ from trek.json and content.yaml
-uv run tools/links.py      # check the links and references
-git push                   # main deploys with KitSHn
+uv run tools/log_pull.py   # copy published edits into the journal before manual changes
+uv run src/build.py
+uv run tools/links.py
+kitshn check
 ```
 
-`kitshn.md` has the deploy notes.
+Review the journal diff and include the rebuilt `site/` files in the same change.
+Until the first edit, skip `log_pull.py`. It reports that there are no edits yet.
 
 ## License
 

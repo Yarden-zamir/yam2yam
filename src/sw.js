@@ -7,7 +7,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'tiles' && k !== 'fonts' && k !== 'weather'; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'tiles' && k !== 'fonts' && k !== 'weather' && k !== 'uploads'; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 function cacheFirst(cacheName, req) {
@@ -30,9 +30,13 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst('fonts', e.request).catch(function () { return Response.error(); })); return; }
-  /* the GitHub sign-in (its redirects go to github.com, which a fetch here cannot follow) and "who am I" (per visitor,
-     never cached): straight to the network, the browser handles them as if there were no worker */
-  if (url.origin === location.origin && (url.pathname.startsWith('/auth/') || /^\/log\/[^/]+\/whoami\/?$/.test(url.pathname))) return;
+  /* the kitshn Active Site: an upload never changes under its id, so it comes from the cache (a range request of a
+     video goes to the network as is); the client, the sign-in, the rows and the keys are per visitor and live, so
+     they go straight to the network, as if there were no worker */
+  if (url.origin === location.origin && url.pathname.startsWith('/_kitshn/')) {
+    if (url.pathname.startsWith('/_kitshn/uploads/') && !e.request.headers.has('range')) e.respondWith(cacheFirst('uploads', e.request));
+    return;
+  }
   if (url.origin === location.origin) {
     /* the trip log's index and edits change on the page itself: network first, the cache only offline;
        everything else is served from the cache while the network refreshes it for next time */
