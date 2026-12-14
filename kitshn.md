@@ -11,6 +11,13 @@ Keep `everyone` at `view`. Give the family `use` on this site card. Check inheri
 The sign-in link at the foot of the journal returns the reader to the same page.
 Anyone with `use` can change the shared log. Hidden pictures still have public URLs.
 
+## Edit a day
+
+Sign in, open the day and choose **Log** or **Tips**. Select the pencil.
+Use **Add a picture** to insert a photo, then select **Save**. If another editor changed the text, keep your draft and compare the latest entry before saving again.
+
+![The journal editor with the Tips tab open and a sample draft](docs/journal-editor.jpg)
+
 ## What the browser saves
 
 - Each file has one row in `photos`. Its key combines the journal name and the first 12 hex digits of the file’s SHA-1.
