@@ -1119,7 +1119,10 @@
         });
       }, 2);
     } catch (e) {
-      if (!uncertain && (e.status !== 409 || e.code === 'full')) throw e;
+      if (!uncertain) {
+        if (e.status === 409 && e.code === 'exists') return 'skip';
+        throw e;
+      }
       var saved;
       try { saved = (await col.get(rowId)).data; }
       catch (readError) {

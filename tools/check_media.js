@@ -33,6 +33,7 @@ async (existingId) => {
     if (init.method === 'POST') {
       attempts++;
       saved = JSON.parse(init.body);
+      if (mode === 'exists') return Response.json({error: {code: 'exists'}}, {status: 409});
       if (mode === 'ok') return Response.json({data: saved});
       return Response.json({error: {message: 'row creation failed'}}, {status: mode === 'rejected' ? 413 : 503});
     }
@@ -41,7 +42,7 @@ async (existingId) => {
       return Response.json({rows: []});
     }
     if (mode === 'duplicate') return Response.json({data: {}});
-    if (attempts && mode === 'unknown') return new Response('', {status: 502});
+    if (attempts && (mode === 'unknown' || mode === 'exists')) return new Response('', {status: 502});
     if (attempts && mode === 'race') return Response.json({data: {file: '/other'}});
     return new Response('', {status: 404});
   };
@@ -78,6 +79,8 @@ async (existingId) => {
   const picture = new File([png], 'renamed.png', {type: 'image/png'});
   await upload('duplicate', picture);
   check(!decoded && !sent.length, 'a live duplicate was decoded');
+  const duplicate = await upload('exists', picture);
+  check(attempts === 1 && duplicate.includes('already here') && deleted.join() === '1,2,3', 'concurrent duplicate cleanup');
   for (const test of ['rejected', 'missing', 'unknown', 'race']) {
     const result = await upload(test, picture);
     check(attempts === (test === 'rejected' ? 1 : 3) && decoded === 1 && sent.length === 3, test + ' attempt count');

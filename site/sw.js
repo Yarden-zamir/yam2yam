@@ -1,6 +1,6 @@
 /* Offline: precache the page and its data; cache map tiles and fonts as they are used or saved. */
-var VERSION = 'yam2yam-def508b6066a';
-var PRECACHE = ["/", "/route.gpx", "/log.js?v=8ee757a0c7", "/map.js?v=2528a19dd9", "/trip.js?v=9a65a731ab", "/vendor/leaflet.min.js?v=5c9aecfc30", "/vendor/leaflet-rotate.umd.min.js?v=543dab62fe", "/vendor/images/layers.png", "/vendor/images/layers-2x.png", "/manifest.webmanifest", "/icon.svg", "/log/yarden-zamir/", "/maps/east.webp", "/maps/overview.webp", "/maps/west.webp"];
+var VERSION = 'yam2yam-c11a254683c9';
+var PRECACHE = ["/", "/route.gpx", "/log.js?v=b459c413ca", "/map.js?v=2528a19dd9", "/trip.js?v=9a65a731ab", "/vendor/leaflet.min.js?v=5c9aecfc30", "/vendor/leaflet-rotate.umd.min.js?v=543dab62fe", "/vendor/images/layers.png", "/vendor/images/layers-2x.png", "/manifest.webmanifest", "/icon.svg", "/log/yarden-zamir/", "/maps/east.webp", "/maps/overview.webp", "/maps/west.webp"];
 self.addEventListener('install', function (e) {
   /* cache: 'reload' bypasses the browser's HTTP cache, so a new version never precaches a stale file */
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(PRECACHE.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
