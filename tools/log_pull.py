@@ -6,9 +6,11 @@
 
   uv run tools/log_pull.py [--user yarden-zamir] [--url https://host]
 
-The page keeps its edits (a day's text per language, a picture's caption, hidden pictures, the cover) in
-/log/<user>/photos/edits.json next to the pictures; this reads that file and writes the same values
-into the yaml, keeping comments and order, so git and the page agree again. Run src/build.py after.
+The page keeps its edits (a day's text per language, a picture's caption, hidden pictures, the cover) in the shared
+key edits.<user> of the site's kitshn Active Site (/_kitshn/kv/edits.<user>), laid over the static
+/log/<user>/photos/edits.json of a frozen log. This reads both and writes the same values into the yaml, keeping
+comments and order, so git and the page agree again. Run src/build.py after. The key is readable without a sign-in
+only when the site is public (an `everyone` Wire with `view`).
 """
 import argparse
 import json
@@ -30,12 +32,32 @@ logs = sorted(p.parent.name for p in (ROOT / "log").glob("*/log.yaml"))
 user = a.user or (logs[0] if len(logs) == 1 else None)
 if not user:
     sys.exit(f"which log? --user one of {logs}")
-url = (a.url or "https://" + TREK["hostname"]).rstrip("/") + f"/log/{user}/photos/edits.json"
-r = requests.get(url, timeout=30)
-if r.status_code == 404:
+root = (a.url or "https://" + TREK["hostname"]).rstrip("/")
+
+
+def merged(base, patch):
+    """RFC 7396, as kitshn applies a patch to a key: objects merge, None removes, anything else replaces."""
+    if not isinstance(patch, dict):
+        return patch
+    out = dict(base) if isinstance(base, dict) else {}
+    for k, v in patch.items():
+        if v is None:
+            out.pop(k, None)
+        else:
+            out[k] = merged(out.get(k), v)
+    return out
+
+
+r = requests.get(f"{root}/log/{user}/photos/edits.json", timeout=30)
+frozen = r.json() if r.status_code == 200 else {}
+r = requests.get(f"{root}/_kitshn/kv/edits.{user}", timeout=30, allow_redirects=False)
+if r.status_code not in (200, 404):
+    sys.exit(f"{root}/_kitshn/kv/edits.{user} answered {r.status_code}: the site is not public, or not an Active Site")
+live = r.json().get("value") if r.status_code == 200 else None
+edits = merged(frozen, live or {})
+if not frozen and not live:
     sys.exit("no edits on the page yet")
-r.raise_for_status()
-edits = r.json()
+url = root
 yaml = YAML()
 yaml.preserve_quotes = True
 yaml.width = 4096
@@ -55,11 +77,19 @@ for n, d in (edits.get("days") or {}).items():
                 day[field] = {}
             day[field][lang] = [DQ(p) for p in paras]
             changed += 1
-if "cover" in edits:  # the cover picture: an id, or null when it was removed on the page
+if "cover" in edits:  # the cover picture: an id, or null or "" when it was removed on the page
     cur = doc.get("cover")
     cur_id = cur.get("photo") if isinstance(cur, dict) else cur
     if edits["cover"] and edits["cover"] != cur_id:
         m = CommentedMap([("photo", edits["cover"]), ("y", (cur.get("y") if isinstance(cur, dict) else None) or "50%")])
+        # The plan and link previews also need a real cover URL before the browser loads the index.
+        row = requests.get(f"{root}/_kitshn/data/photos/{user}-{edits['cover']}", timeout=30, allow_redirects=False)
+        if row.status_code == 200:
+            photo = row.json()["data"]
+            m["src"] = photo.get("poster") or photo["file"]
+            m["thumb"] = photo["thumb"]
+        elif row.status_code != 404:
+            sys.exit(f"Could not read the cover row (HTTP {row.status_code})")
         m.fa.set_flow_style()
         if "cover" in doc:
             doc["cover"] = m

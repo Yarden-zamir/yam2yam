@@ -1,7 +1,7 @@
 """Render a trip log page (site/log/<user>/index.html) from log/<user>/log.yaml. Imported by build.py.
 
 The log is the trek as it happened: an intro, then one card per day with Log, Pictures, Map and
-Weather tabs (the log opens first). Pictures come from the user's upload folder at runtime (log.js); the text may carry
+Weather tabs (the log opens first). Pictures come from photos/index.json and the site's kitshn uploads at runtime (log.js); the text may carry
 [[map:QUERY|label]] links to the map and [[photo:ID]] pictures placed inline.
 """
 import json
@@ -16,10 +16,10 @@ from render import LANG_META, esc, txt
 
 LOG_META = {
     "en": {"tabs": ["Log", "Pictures", "Map", "Weather", "Tips"], "days_h": "Days", "map_h": "Whole route", "upload_h": "Upload pictures",
-           "upload_hint": "Pictures go straight into this log, one by one or as a zip (a Google Photos album download works as is). The date and place come from the picture itself; captions and the day can be set afterwards in the log file.",
+           "upload_hint": "Choose pictures, videos or a Google Photos ZIP. The log uses the date and location in each file. Long-press a picture to add a caption or set its location.",
            "pick": "Choose pictures", "undated": "Undated pictures", "eyebrow": "Trip log", "show_all": "Show the whole route here", "show_map": "Show the map here", "outro_h": "Wrap-up", "day": "Day", "edit": "Edit"},
     "he": {"tabs": ["יומן", "תמונות", "מפה", "מזג אוויר", "טיפים"], "days_h": "הימים", "map_h": "כל המסלול", "upload_h": "העלאת תמונות",
-           "upload_hint": "התמונות נכנסות ישירות ליומן הזה, אחת אחת או כקובץ zip (הורדה של אלבום מ-Google Photos עובדת כמו שהיא). התאריך והמקום נלקחים מהתמונה עצמה; כיתוב ויום אפשר לקבוע אחר כך בקובץ היומן.",
+           "upload_hint": "בחרו תמונות, סרטונים או קובץ ZIP מ-Google Photos. היומן משתמש בתאריך ובמיקום שבקובץ. לחצו לחיצה ארוכה על תמונה כדי להוסיף כיתוב או לקבוע מיקום.",
            "pick": "בחרו תמונות", "undated": "תמונות בלי תאריך", "eyebrow": "יומן מסע", "show_all": "הצג את כל המסלול כאן", "show_map": "הצג את המפה כאן", "outro_h": "לסיכום", "day": "יום", "edit": "עריכה"},
 }
 _TOKEN = re.compile(r"\[\[(map|photo|photos|gmaps|url):([^\]|]+)(?:\|([^\]]*))?\]\]")
@@ -114,12 +114,14 @@ def render_lang(lang: str, log: dict, trek: dict, plan: dict | None, prefix: str
          f'  <div class="eyebrow"><span class="balise"></span>{txt(_lang(log.get("eyebrow"), lang) or M["eyebrow"])} · {esc(log["user"])}</div>',
          f'  <h1>{txt(_lang(log.get("title"), lang) or trek["name"])}</h1>', mast_close]
     o = [x for x in o if x != ""]
+    plan_name = "Trip plan" if lang == "en" else "תוכנית הטיול"
+    plan_url = "/plan/" if trek.get("story") else "/"
     pencil = f'<button type="button" class="editbtn" data-edit title="{M["edit"]}" aria-label="{M["edit"]}">✎</button>'
     o.append('  <div class="secblock" data-section="intro"><div class="sectext">' + "".join(blocks(p) for p in intro) + '</div>' + pencil + '</div>')
     facts = _lang(log.get("facts"), lang) or []  # the numbers of the trek as walked, as chips under the intro
     if facts:
         o.append('  <div class="facts">' + "".join(f'<div><b>{txt(f["value"])}</b><span>{txt(f["label"])}</span></div>' for f in facts[:6]) + "</div>")
-    o += ['  <nav class="toc" aria-label="Days">' + "".join(f'<a href="#{prefix}d{int(d["n"])}">{M["day"]} {int(d["n"])}</a>' for d in log["days"]) + f'<a href="#{prefix}outro">{M["outro_h"]}</a>' + "".join(f'<a href="#{prefix}{esc(s["key"])}">{txt(_lang(s.get("title"), lang) or s["key"])}</a>' for s in log.get("sections") or []) + f'<a href="#{prefix}map">{M["map_h"]}</a><a href="#{prefix}upload">{M["upload_h"]}</a></nav>', "</header>", ""]
+    o += ['  <nav class="toc" aria-label="Days">' + "".join(f'<a href="#{prefix}d{int(d["n"])}">{M["day"]} {int(d["n"])}</a>' for d in log["days"]) + f'<a href="#{prefix}outro">{M["outro_h"]}</a>' + "".join(f'<a href="#{prefix}{esc(s["key"])}">{txt(_lang(s.get("title"), lang) or s["key"])}</a>' for s in log.get("sections") or []) + f'<a href="#{prefix}map">{M["map_h"]}</a><a href="{plan_url}?lang={lang}">{plan_name}</a><a href="#{prefix}upload">{M["upload_h"]}</a></nav>', "</header>", ""]
     o.append(h2(1, "days", M["days_h"]))
     for d in log["days"]:
         n = int(d["n"])

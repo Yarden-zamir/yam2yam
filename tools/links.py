@@ -7,8 +7,9 @@ external pages answer, map queries ([[map:…]] links, ?map=… addresses) find 
 and picture references ([[photo:ID]], the cover) exist in the log's picture index. Exit 1 when anything is broken.
 
 Usage: uv run tools/links.py [--photos https://host/log/<user>/photos/index.json] [--no-net]
-The picture index lives with the uploader, not in git: pass its address (the default is built from
-trek.json "hostname" and "story"); --no-net skips it and the external pages.
+The pictures are not in git: a frozen log's static photos/index.json, and the rows of the log in the collection
+`photos` of the site's kitshn Active Site (read without a sign-in on a public site). The default address is built
+from trek.json "hostname" and the journal path; --no-net skips the pictures and the external pages.
 """
 import json
 import re
@@ -29,9 +30,9 @@ NS = "{http://www.topografix.com/GPX/1/1}"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36 trek-site-template/1.0 link check"}
 NO_NET = "--no-net" in sys.argv
 photos_url = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--photos" and i + 1 < len(sys.argv)), None)
-if not photos_url and TREK.get("story") and TREK.get("hostname"):
-    photos_url = f"https://{TREK['hostname']}/log/{TREK['story']}/photos/index.json"
-DYNAMIC = re.compile(r"^/(auth/|log/[^/]+/(photos|orig|upload|edit|reindex|whoami)|sw\.js)")  # served by the containers, not files in site/
+if not photos_url and TREK.get("hostname"):
+    photos_url = f"https://{TREK['hostname']}/log/{TREK['journal']}/photos/index.json"
+DYNAMIC = re.compile(r"^/(_kitshn/|log/[^/]+/(photos|orig)/|sw\.js)")  # kitshn and the frozen pictures serve them, not files in site/
 
 
 class Page(HTMLParser):
@@ -212,9 +213,25 @@ for page in pages:
 photo_ids = None
 if not NO_NET and photos_url and seen_photo_ids:
     try:
-        idx = requests.get(photos_url, headers=UA, timeout=25).json()
-        photo_ids = {p["id"] for p in idx}
+        r = requests.get(photos_url, headers=UA, timeout=25)
+        photo_ids = {p["id"] for p in r.json()} if r.status_code == 200 else set()
+        # the rows of the Active Site, 200 a page (GET /_kitshn/data/photos, as the page's kitshn.collection reads them)
+        site_root = photos_url.split("/log/")[0]
+        user = photos_url.split("/log/")[1].split("/")[0]
+        rows_url, cursor = f"{site_root}/_kitshn/data/photos", None
+        while True:
+            q = {"where": json.dumps({"user": user}), "limit": "200", **({"cursor": cursor} if cursor else {})}
+            r = requests.get(rows_url, params=q, headers=UA, timeout=25, allow_redirects=False)
+            if r.status_code != 200:
+                notes.append(f"{rows_url} answered {r.status_code}; only the static index is checked")
+                break
+            page = r.json()
+            photo_ids |= {row["data"]["id"] for row in page["rows"]}
+            cursor = page.get("cursor")
+            if not cursor:
+                break
     except Exception as e:  # noqa: BLE001
+        photo_ids = None
         notes.append(f"picture index {photos_url} not read ({e}); picture references not checked")
 if photo_ids is not None:
     for pid in sorted(seen_photo_ids - photo_ids):

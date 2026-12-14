@@ -1,25 +1,26 @@
 /* Trip log page: pictures by day (a two-column grid, inline in the text, dots on the day's map and on
    the elevation profile, a lightbox), weather history per day from the Open-Meteo archive, and
-   upload. Builds on map.js (window.gr52Map, the trek:gpx and trek:scope events). Config in
+   upload into the site's kitshn Active Site (/_kitshn/*). Builds on map.js (window.gr52Map, the trek:gpx and trek:scope events). Config in
    window.LOG (user, days with dates and time anchors, per-picture overrides) and window.TREK.
    A picture without coordinates is placed on the route by its time, between the day's anchors. */
 (function () {
   'use strict';
-  var LOG = window.LOG || {}, TREK = window.TREK || {}, USER = LOG.user || 'me', BASE = '/log/' + USER + '/photos/', ORIG = '/log/' + USER + '/orig/', UPLOAD = '/log/' + USER + '/upload';
+  var LOG = window.LOG || {}, TREK = window.TREK || {}, USER = LOG.user || 'me', BASE = '/log/' + USER + '/photos/', ORIG = '/log/' + USER + '/orig/';
   var T = {
     en: { none: 'No pictures for this day yet.', onMap: 'Show on map', est: 'place estimated from the time', night: 'night spot', high: 'high point', rain: 'rain', gusts: 'gusts', sun: 'sun',
       source: 'ERA5 reanalysis via Open-Meteo', hourly: 'hour by hour at the high point: temperature, bars rain mm', uploading: 'Uploading', done: 'done', failed: 'failed', retry: 'again…', skipped: 'already here', taken: 'taken', photo: 'picture', photos: 'pictures', layer: 'Pictures', zoomIn: 'zoom in for the pictures', download: 'Download',
-      edit: 'Edit', save: 'Save', cancel: 'Cancel', emptyConfirm: 'Save an empty text?', signIn: 'Sign in with GitHub to edit', signOut: 'Sign out', noEdit: 'no editing rights', cast: 'Cast to TV', siteRepo: 'This site on GitHub', templateRepo: 'Built from trek-site-template', comments: 'Comments', casting: 'Casting · stop', castHow: 'Open {url} in the TV’s browser, or mirror this screen from your phone or computer.', saved: 'saved', saveFail: 'could not save', editHint: 'A blank line ends a paragraph. Pictures on one line sit side by side; a picture on a line of its own gets a row of its own. [[map:Name|label]] links the map, [[gmaps:Place|label]] opens Google Maps.', keyPrompt: 'This log asks for an edit key:',
+      edit: 'Edit', save: 'Save', cancel: 'Cancel', emptyConfirm: 'Save an empty text?', signIn: 'Sign in to edit', signOut: 'Sign out', noEdit: 'no editing rights', cast: 'Cast to TV', siteRepo: 'This site on GitHub', templateRepo: 'Built from trek-site-template', comments: 'Comments', casting: 'Casting · stop', castHow: 'Open {url} in the TV’s browser, or mirror this screen from your phone or computer.', saved: 'saved', saveFail: 'could not save', editHint: 'A blank line ends a paragraph. Pictures on one line sit side by side; a picture on a line of its own gets a row of its own. [[map:Name|label]] links the map, [[gmaps:Place|label]] opens Google Maps.', noSite: 'this copy of the site takes no uploads or edits', preparing: 'preparing', cannotRead: 'this browser cannot read the file', tooLarge: 'too large',
       inGmaps: 'Open in Google Maps', openUrl: 'Open the site', addPic: 'Add a picture…', pickHint: 'Tap a picture to put it at the cursor; the outlined ones are already in the text.', addLog: 'Add to the log', removeLog: 'Remove from the log', hide: 'Hide picture', unhide: 'Show picture', cover: 'Use as the cover', uncover: 'Remove from the cover', captionEdit: 'Edit caption', setPlace: 'Set the place on the map', movePlace: 'Move the place on the map', placeHint: 'Tap the map where this picture was taken', captionPrompt: 'Caption (leave empty for none)', hidden: 'hidden', noText: 'This day has no text yet; the picture goes into a new paragraph.',
       codes: { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast', 45: 'fog', 48: 'freezing fog', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain', 71: 'light snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains', 80: 'showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'snow showers', 95: 'thunderstorm', 96: 'thunderstorm with hail', 99: 'thunderstorm with hail' } },
     he: { none: 'עדיין אין תמונות ליום הזה.', onMap: 'הצג במפה', est: 'המיקום משוער לפי השעה', night: 'לינה', high: 'נקודה גבוהה', rain: 'גשם', gusts: 'משבים', sun: 'שמש',
       source: 'ריאנליזה ERA5 דרך Open-Meteo', hourly: 'שעה אחר שעה בנקודה הגבוהה: טמפרטורה, עמודות גשם מ"מ', uploading: 'מעלה', done: 'הועלה', failed: 'נכשל', retry: 'מנסה שוב…', skipped: 'כבר כאן', taken: 'צולם', photo: 'תמונה', photos: 'תמונות', layer: 'תמונות', zoomIn: 'התקרבו כדי לראות את התמונות', download: 'הורדה',
-      edit: 'עריכה', save: 'שמירה', cancel: 'ביטול', emptyConfirm: 'לשמור טקסט ריק?', signIn: 'כניסה עם GitHub לעריכה', signOut: 'יציאה', noEdit: 'בלי הרשאת עריכה', cast: 'שידור לטלוויזיה', siteRepo: 'האתר ב-GitHub', templateRepo: 'נבנה מ-trek-site-template', comments: 'תגובות', casting: 'משדר · עצירה', castHow: 'פתחו {url} בדפדפן של הטלוויזיה או שקפו את המסך מהטלפון או מהמחשב.', saved: 'נשמר', saveFail: 'השמירה נכשלה', editHint: 'שורה ריקה מסיימת פסקה. תמונות באותה שורה עומדות זו לצד זו, ותמונה בשורה משלה מקבלת שורה משלה. [[map:שם|כיתוב]] מקשר למפה, [[gmaps:מקום|כיתוב]] פותח ב-Google Maps.', keyPrompt: 'היומן הזה מבקש מפתח עריכה:',
+      edit: 'עריכה', save: 'שמירה', cancel: 'ביטול', emptyConfirm: 'לשמור טקסט ריק?', signIn: 'כניסה לעריכה', signOut: 'יציאה', noEdit: 'בלי הרשאת עריכה', cast: 'שידור לטלוויזיה', siteRepo: 'האתר ב-GitHub', templateRepo: 'נבנה מ-trek-site-template', comments: 'תגובות', casting: 'משדר · עצירה', castHow: 'פתחו {url} בדפדפן של הטלוויזיה או שקפו את המסך מהטלפון או מהמחשב.', saved: 'נשמר', saveFail: 'השמירה נכשלה', editHint: 'שורה ריקה מסיימת פסקה. תמונות באותה שורה עומדות זו לצד זו, ותמונה בשורה משלה מקבלת שורה משלה. [[map:שם|כיתוב]] מקשר למפה, [[gmaps:מקום|כיתוב]] פותח ב-Google Maps.', noSite: 'העותק הזה של האתר לא מקבל העלאות ועריכות', preparing: 'מכין', cannotRead: 'הדפדפן הזה לא יכול לקרוא את הקובץ', tooLarge: 'גדול מדי',
       inGmaps: 'פתיחה ב-Google Maps', openUrl: 'פתיחת האתר', addPic: 'הוספת תמונה…', pickHint: 'הקישו על תמונה כדי להציב אותה במקום הסמן; המסומנות כבר בטקסט.', addLog: 'הוספה ליומן', removeLog: 'הסרה מהיומן', hide: 'הסתרת התמונה', unhide: 'הצגת התמונה', cover: 'שימוש כתמונת השער', uncover: 'הסרה מתמונת השער', captionEdit: 'עריכת כיתוב', setPlace: 'סימון המקום במפה', movePlace: 'הזזת המקום במפה', placeHint: 'הקישו על המפה במקום שבו צולמה התמונה', captionPrompt: 'כיתוב (ריק בלי כיתוב)', hidden: 'מוסתרות', noText: 'ליום הזה עוד אין טקסט; התמונה תיכנס לפסקה חדשה.',
       codes: { 0: 'בהיר', 1: 'בהיר ברובו', 2: 'מעונן חלקית', 3: 'מעונן', 45: 'ערפל', 48: 'ערפל קפוא', 51: 'טפטוף קל', 53: 'טפטוף', 55: 'טפטוף כבד', 56: 'טפטוף קפוא', 57: 'טפטוף קפוא', 61: 'גשם קל', 63: 'גשם', 65: 'גשם כבד', 66: 'גשם קפוא', 67: 'גשם קפוא', 71: 'שלג קל', 73: 'שלג', 75: 'שלג כבד', 77: 'גרגרי שלג', 80: 'ממטרים', 81: 'ממטרים', 82: 'ממטרים כבדים', 85: 'ממטרי שלג', 86: 'ממטרי שלג', 95: 'סופת רעמים', 96: 'סופת רעמים עם ברד', 99: 'סופת רעמים עם ברד' } }
   };
   var photos = [], hiddenPics = [], byId = {}, over = LOG.photos || {}, DAYS = LOG.days || {}, clusters = {}, layers = {};
-  var EDITS = { days: {}, photos: {} }, EDITS_URL = BASE + 'edits.json', EDIT_URL = '/log/' + USER + '/edit';
+  /* the static edits.json (a frozen log) is the base; the shared key edits.<user> of the Active Site lies over it */
+  var indexed = false, EDITS = { days: {}, photos: {} }, BASE_EDITS = {}, EDITS_URL = BASE + 'edits.json', EDITS_KEY = 'edits.' + USER;
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function langOf(el) { var w = el.closest('[lang]'); return w ? w.getAttribute('lang') : 'en'; }
   function visibleLang() { var w = document.querySelector('.wrap[lang]:not([hidden])'); return w ? w.getAttribute('lang') : 'en'; }
@@ -36,10 +37,11 @@
   }
   function when(p) { return p.taken ? p.taken.slice(11, 16) : ''; }
   function isVideo(p) { return p && p.kind === 'video'; }
-  function still(p) { return BASE + esc(isVideo(p) ? p.poster : p.file); }  /* what stands for the item in the text: the picture, or a clip's poster frame */
+  function src(name) { return name && name.charAt(0) === '/' ? name : BASE + name; }  /* a static file of BASE, or an upload's own path */
+  function still(p) { return esc(src(isVideo(p) ? p.poster : p.file)); }  /* what stands for the item in the text: the picture, or a clip's poster frame */
   function tile(p, lang) {
     var c = caption(p, lang);
-    return '<a class="tile' + (isVideo(p) ? ' vid' : '') + '" href="' + BASE + esc(p.file) + '" data-photo="' + esc(p.id) + '"' + (p.w && p.h ? ' style="aspect-ratio:' + p.w + '/' + p.h + '"' : '') + '><img src="' + BASE + esc(p.thumb) + '" alt="' + esc(c) + '" loading="lazy">' + (isVideo(p) ? '<i class="play"></i>' : '') + (c || when(p) ? '<span>' + esc(c || when(p)) + '</span>' : '') + '</a>';
+    return '<a class="tile' + (isVideo(p) ? ' vid' : '') + '" href="' + esc(src(p.file)) + '" data-photo="' + esc(p.id) + '"' + (p.w && p.h ? ' style="aspect-ratio:' + p.w + '/' + p.h + '"' : '') + '><img src="' + esc(src(p.thumb)) + '" alt="' + esc(c) + '" loading="lazy">' + (isVideo(p) ? '<i class="play"></i>' : '') + (c || when(p) ? '<span>' + esc(c || when(p)) + '</span>' : '') + '</a>';
   }
 
   /* ---- where a picture was taken: its own coordinates, an override, or the route at that time ---- */
@@ -78,27 +80,27 @@
     return cols.map(function (c) { return '<div class="col">' + c.join('') + '</div>'; }).join('');
   }
   var relayout = null;
-  window.addEventListener('resize', function () { clearTimeout(relayout); relayout = setTimeout(function () { var changed = false; document.querySelectorAll('.gallery').forEach(function (g) { if (g._cols && g._cols !== colsFor(g) && g._list && g._list.length) changed = true; }); if (changed) render(); }, 200); });
+  window.addEventListener('resize', function () { clearTimeout(relayout); relayout = setTimeout(function () { var changed = false; document.querySelectorAll('.gallery[data-day]').forEach(function (g) { if (g._cols && g._cols !== colsFor(g) && g._list && g._list.length) changed = true; }); if (changed) render(); }, 200); });
   function render() {
-    document.querySelectorAll('.gallery').forEach(function (g) {
+    document.querySelectorAll('.gallery[data-day]').forEach(function (g) {
       var lang = langOf(g), key = g.getAttribute('data-day'), list = photos.filter(function (p) { var d = dayOf(p); return key === 'none' ? d == null : d === +key; });
       g._list = list; g._cols = colsFor(g);
       g.style.gridTemplateColumns = 'repeat(' + g._cols + ',1fr)';
       var hid = hiddenPics.filter(function (p) { var d = dayOf(p); return key === 'none' ? d == null : d === +key; });
       g.innerHTML = (list.length ? grid(list, lang, g._cols) : (key === 'none' ? '' : '<p class="muted">' + T[lang].none + '</p>'))
         + (hid.length ? '<details class="hiddenpics"><summary>' + hid.length + ' ' + T[lang].hidden + '</summary><div class="gallery hid">' + hid.map(function (p) { return tile(p, lang).replace('class="tile"', 'class="tile hid"'); }).join('') + '</div></details>' : '');
-      var sec = g.closest('.undated'); if (sec) sec.hidden = !list.length;
+      var sec = g.closest('.undated'); if (sec) sec.hidden = !list.length && !(ME.editor && hid.length);
       var badge = g.closest('.stage') && g.closest('.stage').querySelector('[data-tab="pics"] .badge'); if (badge) { badge.textContent = list.length ? String(list.length) : ''; badge.hidden = !list.length; }
     });
     document.querySelectorAll('.stage[data-day]').forEach(function (st) { var n = +st.getAttribute('data-day'); if (EDITS.days[n] && EDITS.days[n].text && EDITS.days[n].text[langOf(st)] && !st._edited) redrawLog(st); });
-    document.querySelectorAll('.stage[data-day]').forEach(function (st) { var n = +st.getAttribute('data-day'), t = EDITS.days[n] && EDITS.days[n].tips && EDITS.days[n].tips[langOf(st)]; if (t && !st._editedTips) redrawLog(st, 'tips'); if (t && t.length) { var tb = st.querySelector('.tabs [data-tab="tips"]'); if (tb) tb.hidden = false; } });
+    document.querySelectorAll('.stage[data-day]').forEach(function (st) { var n = +st.getAttribute('data-day'), t = EDITS.days[n] && EDITS.days[n].tips && EDITS.days[n].tips[langOf(st)]; if (t && !st._editedTips) redrawLog(st, 'tips'); if (ME.editor || (t && t.length)) { var tb = st.querySelector('.tabs [data-tab="tips"]'); if (tb) tb.hidden = false; } });
     document.querySelectorAll('[data-section]').forEach(function (el) { var k = el.getAttribute('data-section'), ed = k === 'intro' || k === 'outro' ? EDITS[k] : EDITS.sections && EDITS.sections[k]; if (ed && ed[langOf(el)] && !el._edited) redrawSection(el); });
     document.querySelectorAll('.photoref').forEach(function (s) {
       var p = byId[s.getAttribute('data-photo')]; if (!p) { s.innerHTML = ''; return; }
       if (over[p.id] && over[p.id].hide) { s.innerHTML = ''; s.hidden = true; return; }  /* a hidden picture leaves the text too; its token stays, so unhiding brings it back */
       s.hidden = false;
       var lang = langOf(s), c = caption(p, lang);
-      s.innerHTML = '<a class="inpic ' + (p.w && p.h && p.h > p.w ? 'port' : 'land') + (isVideo(p) ? ' vid' : '') + '" href="' + BASE + esc(p.file) + '" data-photo="' + esc(p.id) + '"><img src="' + still(p) + '"' + (!isVideo(p) && p.thumb && p.w ? ' srcset="' + BASE + esc(p.thumb) + ' ' + Math.round(p.w * 800 / Math.max(p.w, p.h)) + 'w, ' + still(p) + ' ' + p.w + 'w" sizes="auto, 100vw"' : '') + ' alt="' + esc(c || T[lang].photo) + '" loading="lazy" decoding="async"' + (p.w && p.h ? ' width="' + p.w + '" height="' + p.h + '" style="--ar:' + (p.w / p.h).toFixed(4) + '"' : '') + '>' + (isVideo(p) ? '<i class="play"></i>' : '') + (c ? '<span>' + esc(c) + '</span>' : '') + '</a>';
+      s.innerHTML = '<a class="inpic ' + (p.w && p.h && p.h > p.w ? 'port' : 'land') + (isVideo(p) ? ' vid' : '') + '" href="' + esc(src(p.file)) + '" data-photo="' + esc(p.id) + '"><img src="' + still(p) + '"' + (!isVideo(p) && p.thumb && p.w ? ' srcset="' + esc(src(p.thumb)) + ' ' + Math.round(p.w * 800 / Math.max(p.w, p.h)) + 'w, ' + still(p) + ' ' + p.w + 'w" sizes="auto, 100vw"' : '') + ' alt="' + esc(c || T[lang].photo) + '" loading="lazy" decoding="async"' + (p.w && p.h ? ' width="' + p.w + '" height="' + p.h + '" style="--ar:' + (p.w / p.h).toFixed(4) + '"' : '') + '>' + (isVideo(p) ? '<i class="play"></i>' : '') + (c ? '<span>' + esc(c) + '</span>' : '') + '</a>';
       s.style.flexGrow = s.parentNode.classList.contains('photos') && p.w && p.h ? (100 * p.w / p.h).toFixed(1) : '';  /* in a row, each picture's share follows its shape, so the row fills at one height */
     });
     document.querySelectorAll('.photos').forEach(function (r) {  /* a row left with one picture (the others hidden) looks like a single picture */
@@ -113,7 +115,7 @@
      only once zoomed in. They sit in a "Pictures" overlay of the layer control. On the profile, one mark
      per group of pictures close together along the route. ---- */
   var ALL_MIN_ZOOM = 12, GROUP_PX = 48, DOT = 46;
-  function small(p) { return BASE + esc(p.small || p.thumb); }
+  function small(p) { return esc(src(p.small || p.thumb)); }
   function clusterize(list, map) {
     var z = map.getZoom(), out = [];
     list.forEach(function (x) {
@@ -140,7 +142,7 @@
     if (on && !(L0.scope == null && map.getZoom() < ALL_MIN_ZOOM)) clusterize(list, map).forEach(function (c, k) {
       var id = lang + '-' + (L0.scope == null ? 'all' : L0.scope) + '-' + c.items[0].id, items = c.items; clusters[id] = items; /* keyed by the first picture, so an open popup still finds its group after the map re-clusters */
       var m = L.marker([c.lat, c.lon], { icon: dotIcon(items, c.est), zIndexOffset: 700, keyboard: false });
-      m.bindPopup('<div class="popthumbs">' + items.map(function (p) { return '<a href="' + BASE + esc(p.file) + '" data-photo="' + esc(p.id) + '" data-cluster="' + id + '"><img src="' + BASE + esc(p.thumb) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>', { maxWidth: 330 });
+      m.bindPopup('<div class="popthumbs">' + items.map(function (p) { return '<a href="' + esc(src(p.file)) + '" data-photo="' + esc(p.id) + '" data-cluster="' + id + '"><img src="' + esc(src(p.thumb)) + '" alt="" loading="lazy"></a>'; }).join('') + '</div>', { maxWidth: 330 });
       L0.group.addLayer(m);
     });
     /* the profile: groups by distance along the route, about a sixtieth of the stretch apart */
@@ -177,16 +179,16 @@
     /* a clip plays in a video element in the picture's place; the caption and arrows move to the top, off its controls */
     var vid = lb.querySelector('video'), im = lb.querySelector('img');
     if (!vid) { vid = document.createElement('video'); vid.controls = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.preload = 'metadata'; vid.hidden = true; lb.insertBefore(vid, im.nextSibling); }
-    if (isVideo(p)) { im.hidden = true; im.removeAttribute('src'); vid.poster = BASE + p.poster; vid.src = BASE + p.file; vid.hidden = false; lb.classList.add('video'); var pl = vid.play(); if (pl && pl.catch) pl.catch(function () { }); }
-    else { lbStop(); im.hidden = false; im.src = BASE + p.file; }
+    if (isVideo(p)) { im.hidden = true; im.removeAttribute('src'); vid.poster = src(p.poster); vid.src = src(p.file); vid.hidden = false; lb.classList.add('video'); var pl = vid.play(); if (pl && pl.catch) pl.catch(function () { }); }
+    else { lbStop(); im.hidden = false; im.src = src(p.file); }
     if (window.gr52Zoom) window.gr52Zoom.reset();
-    var dl = lb.querySelector('.lbdl'); dl.href = p.orig ? ORIG + p.orig : BASE + p.file; dl.setAttribute('download', p.orig ? (p.name || p.orig) : (p.id + (isVideo(p) ? '.mp4' : '.jpg'))); dl.title = T[lang].download;
+    var dl = lb.querySelector('.lbdl'); dl.href = p.orig ? ORIG + p.orig : src(p.file); dl.setAttribute('download', p.orig ? (p.name || p.orig) : (isVideo(p) ? p.name || p.id + '.mp4' : p.id + '.jpg')); dl.title = T[lang].download;
     lb.querySelector('.lbcap').innerHTML = (c ? esc(c) + ' · ' : '') + (p.taken ? T[lang].taken + ' ' + esc(p.taken.replace('T', ' ').slice(0, 16)) : '')
       + (pos ? ' · <a href="?map=ll:' + pos.lat.toFixed(5) + ',' + pos.lon.toFixed(5) + '" class="focus" data-go="ll:' + pos.lat.toFixed(5) + ',' + pos.lon.toFixed(5) + ':' + esc(c || T[lang].photo) + '" data-day="' + (dayOf(p) == null ? '' : dayOf(p)) + '">' + T[lang].onMap + '</a>' + (pos.est ? ' (' + T[lang].est + ')' : '') : '');
     lb.querySelector('.lbn').textContent = (i + 1) + ' / ' + cur.list.length;
     if (overlay === 'lb') { var u = new URL(location.href); if (u.searchParams.get('photo') !== p.id) { u.searchParams.set('photo', p.id); history.replaceState(history.state, '', u); } }
     lb.querySelector('[data-lb="prev"]').disabled = i === 0; lb.querySelector('[data-lb="next"]').disabled = i === cur.list.length - 1;
-    var pre = cur.list[i + 1]; if (pre) { var img = new Image(); img.src = BASE + pre.file; }
+    var pre = cur.list[i + 1]; if (pre) { var img = new Image(); img.src = src(pre.file); }
     castSync();
     document.dispatchEvent(new CustomEvent('trek:photo', { detail: { id: p.id, day: dayOf(p), video: isVideo(p) } }));
   }
@@ -305,27 +307,66 @@
     open(list, i);
   }, true);
 
-  /* ---- editing on the page: a day's text, a picture in or out of the log, hidden, captions.
-     Edits go to /log/<user>/edit and come back in photos/edits.json, which is read on load and laid over
-     the built page; tools/log_pull.py folds them into log.yaml. ---- */
-  function loadEdits() {
-    return fetch(EDITS_URL, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (e) { if (e && typeof e === 'object') EDITS = e; EDITS.days = EDITS.days || {}; EDITS.photos = EDITS.photos || {}; EDITS.sections = EDITS.sections || {}; applyPhotoEdits(); });
+  /* ---- the kitshn Active Site of this site (kitshn.recipe.ts): its own backend at /_kitshn/*. kitshn signs people
+     in, and a Wire with `use` on the card makes an editor. The client loads only on a host that serves it, so the page
+     still works as plain files (no editing then). ---- */
+  var kitP = null;
+  function kit() {
+    if (!kitP) kitP = import('/_kitshn/sdk.js').then(function (m) { return m.default; }).catch(function () { return null; });
+    return kitP;
   }
-  /* the cover picture behind the header: built from log.yaml, changed on the page through edits.json */
-  function coverId() { return EDITS.cover !== undefined ? EDITS.cover : (LOG.cover ? LOG.cover.photo : null); }
+  /* RFC 7396 merge patch, as kitshn applies it to a key: objects merge, null removes, anything else replaces */
+  function merged(base, patch) {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return patch;
+    var out = Object.assign({}, base && typeof base === 'object' && !Array.isArray(base) ? base : {});
+    Object.keys(patch).forEach(function (k) { if (patch[k] === null) delete out[k]; else out[k] = merged(out[k], patch[k]); });
+    return out;
+  }
+
+  /* ---- editing on the page: a day's text, a picture in or out of the log, hidden, captions, the cover.
+     Edits go into the shared key edits.<user> as merge patches; the page lays them over the static photos/edits.json
+     (a frozen log) and over the built page. tools/log_pull.py folds both into log.yaml. ---- */
+  function setEdits(live) {
+    EDITS = merged(BASE_EDITS, live && typeof live === 'object' ? live : {});
+    EDITS.days = EDITS.days || {}; EDITS.photos = EDITS.photos || {}; EDITS.sections = EDITS.sections || {};
+    applyPhotoEdits();
+  }
+  /* Keep only public journal data for the trail. Identity and write rights always come from kitshn. */
+  function snapshot(key, read) {
+    return read.then(function (data) { lsSet(key, data); return data; }, function () { return lsGet(key); });
+  }
+  function frozen(file) {
+    if (!LOG.frozen) return Promise.resolve(null);
+    return snapshot(BASE + file, fetch(BASE + file, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }));
+  }
+  function loadEdits() {
+    var live = kit().then(function (k) {
+      return k ? snapshot(EDITS_KEY, k.kv(EDITS_KEY).get().then(function (e) { return e.value; })) : lsGet(EDITS_KEY);
+    });
+    return Promise.all([frozen('edits.json'), live]).then(function (r) { BASE_EDITS = r[0] || {}; setEdits(r[1]); });
+  }
+  /* the cover picture behind the header: built from log.yaml, changed on the page through the edits. A removed cover
+     is '' in the shared key, because a merge patch cannot keep a null. */
+  function coverId() { return EDITS.cover !== undefined ? (EDITS.cover || null) : (LOG.cover ? LOG.cover.photo : null); }
   function applyCover() {
-    if (EDITS.cover === undefined) return;
-    document.querySelectorAll('.wrap > header').forEach(function (h) {
+    var id = coverId(), p = id && byId[id];
+    if (id && !p && !indexed) return;  /* its path is known once the pictures are; loadIndex comes back here */
+    /* the built page already shows a static cover; a cover from an upload has its own path */
+    if (EDITS.cover === undefined && !(p && p.file.charAt(0) === '/')) return;
+    document.querySelectorAll('.wrap > .main > header').forEach(function (h) {
       var mast = h.querySelector('.mast');
-      if (!EDITS.cover) { if (mast) { while (mast.children.length) { var c = mast.firstElementChild; if (c.classList.contains('coverimg')) c.remove(); else h.insertBefore(c, mast); } mast.remove(); } h.classList.remove('cover'); return; }
+      if (!id) { if (mast) { while (mast.children.length) { var c = mast.firstElementChild; if (c.classList.contains('coverimg')) c.remove(); else h.insertBefore(c, mast); } mast.remove(); } h.classList.remove('cover'); return; }
       if (!mast) {
         mast = document.createElement('div'); mast.className = 'mast';
         var img = document.createElement('img'); img.className = 'coverimg'; img.alt = ''; mast.appendChild(img);
         var eb = h.querySelector('.eyebrow'), h1 = h.querySelector('h1'); h.insertBefore(mast, eb || h1); if (eb) mast.appendChild(eb); if (h1) mast.appendChild(h1);
       }
-      var src = BASE + EDITS.cover + '.jpg', im = mast.querySelector('.coverimg'); if (im.getAttribute('src') !== src) { im.srcset = BASE + EDITS.cover + '.t.jpg 800w, ' + src + ' 1500w'; im.sizes = '100vw'; im.src = src; }  /* as build.py writes it */
-      mast.style.setProperty('--cover-y', LOG.cover && LOG.cover.photo === EDITS.cover ? LOG.cover.y : '50%');
+      var big = p ? src(p.poster || p.file) : BASE + id + '.jpg', thumb = p ? src(p.thumb) : BASE + id + '.t.jpg', im = mast.querySelector('.coverimg');
+      if (im.getAttribute('src') !== big) { im.srcset = thumb + ' 800w, ' + big + ' 1500w'; im.sizes = '100vw'; im.src = big; }  /* as build.py writes it */
+      mast.style.setProperty('--cover-y', LOG.cover && LOG.cover.photo === id ? LOG.cover.y : '50%');
       h.classList.add('cover');
     });
     if (window.gr52Mast) window.gr52Mast.refresh();
@@ -339,33 +380,54 @@
       if (e.lat != null && e.lon != null) { o.lat = e.lat; o.lon = e.lon; }  /* a place set on the map */
     });
   }
-  /* who is signed in (GitHub, through oauth2-proxy) and whether they may edit: the pencils, the long press and the
+  /* who is signed in (kitshn.me) and whether they may edit (use on the site card): the pencils, the long press and the
      upload show only for editors; everyone else sees a small sign-in line at the bottom */
   var ME = { login: null, editor: false, auth: false };
-  function signInUrl() { return '/auth/sign_in?rd=' + encodeURIComponent(location.pathname + location.search); }
+  function signInUrl() { return '/_kitshn/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash); }
   function whoami() {
-    return fetch('/log/' + USER + '/whoami', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return {}; }); })
-      .catch(function () { return {}; }).then(function (me) {
-        ME = { login: me.login || null, editor: !!me.editor, auth: !!me.auth };
-        document.body.classList.toggle('can-edit', ME.editor);  /* not 'editor': that class is the text editor's */
-        document.querySelectorAll('.wrap > .main').forEach(function (main) {
-          var lang = langOf(main), old = main.querySelector('.signin'); if (old) old.remove();
-          if (!ME.auth) return;
-          var p = document.createElement('p'); p.className = 'signin';
-          if (ME.login) p.innerHTML = '<span>' + esc(ME.login) + (ME.editor ? '' : ' · ' + esc(T[lang].noEdit)) + '</span> <a href="/auth/sign_out?rd=%2F">' + esc(T[lang].signOut) + '</a>';
-          else p.innerHTML = '<a href="' + signInUrl() + '">' + esc(T[lang].signIn) + '</a>';
-          var ft = main.querySelector('.foot'); if (ft) main.insertBefore(p, ft); else main.appendChild(p);
-        });
-        if (window.gr52Dots) window.gr52Dots.refresh();
+    return kit().then(function (k) { return k ? k.me().catch(function () { return null; }) : null; }).then(function (me) {
+      ME = { login: me && me.signedIn ? (me.name || me.principalId || '') : null, editor: !!(me && me.signedIn && me.canUse), auth: !!me };
+      document.body.classList.toggle('can-edit', ME.editor);  /* not 'editor': that class is the text editor's */
+      document.querySelectorAll('.wrap > .main').forEach(function (main) {
+        var lang = langOf(main), old = main.querySelector('.signin'); if (old) old.remove();
+        if (!ME.auth) return;
+        var p = document.createElement('p'); p.className = 'signin';
+        if (ME.login !== null) p.innerHTML = '<span>' + esc(ME.login) + (ME.editor ? '' : ' · ' + esc(T[lang].noEdit)) + '</span> <a href="/_kitshn/logout">' + esc(T[lang].signOut) + '</a>';
+        else p.innerHTML = '<a href="' + esc(signInUrl()) + '">' + esc(T[lang].signIn) + '</a>';
+        var ft = main.querySelector('.foot'); if (ft) main.insertBefore(p, ft); else main.appendChild(p);
       });
+      if (window.gr52Dots) window.gr52Dots.refresh();
+    });
+  }
+  /* an edit of the page (a day's text or tips, a section, a picture, the cover) → a merge patch of edits.<user> */
+  function editPatch(body) {
+    var patch = { updated: new Date().toISOString().slice(0, 19) + 'Z' };
+    if ('day' in body) { var d = {}; if (body.text) d.text = body.text; if (body.tips) d.tips = body.tips; patch.days = {}; patch.days[String(body.day)] = d; }
+    else if (body.section) {
+      if (body.section === 'intro' || body.section === 'outro') patch[body.section] = body.text;
+      else { patch.sections = {}; patch.sections[body.section] = body.text; }
+    }
+    if ('photo' in body) {
+      var o = {};
+      if ('hide' in body) o.hide = !!body.hide;
+      if (body.caption) o.caption = body.caption;
+      if ('lat' in body) { o.lat = Math.round(body.lat * 1e6) / 1e6; o.lon = Math.round(body.lon * 1e6) / 1e6; }
+      patch.photos = {}; patch.photos[body.photo] = o;
+    }
+    if ('cover' in body) patch.cover = body.cover || '';
+    return patch;
+  }
+  /* a refusal of kitshn: 401 means sign in (kitshn names where), anything else is a reason to show */
+  function refused(e, lang) {
+    if (e && e.status === 401) { location.href = e.login ? e.login + '?next=' + encodeURIComponent(location.pathname + location.search + location.hash) : signInUrl(); return new Error(T[lang].signIn); }
+    if (e && e.status === 403) return new Error(T[lang].noEdit);
+    return e instanceof Error ? e : new Error(String(e));
   }
   function postEdit(body, lang) {
-    var h = { 'Content-Type': 'application/json' };
-    return fetch(EDIT_URL, { method: 'POST', headers: h, body: JSON.stringify(body), credentials: 'same-origin' }).then(function (r) {
-      if (r.status === 403 || r.status === 401) { return r.json().catch(function () { return {}; }).then(function (e) { if (e.signin || !ME.login) { location.href = signInUrl(); throw new Error(T[lang].signIn); } throw new Error(e.error || T[lang].noEdit); }); }
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (e) { EDITS = e; EDITS.days = EDITS.days || {}; EDITS.photos = EDITS.photos || {}; EDITS.sections = EDITS.sections || {}; applyPhotoEdits(); return e; });
+    return kit().then(function (k) {
+      if (!k) throw new Error(T[lang].noSite);
+      return k.kv(EDITS_KEY).patch(editPatch(body)).catch(function (e) { throw refused(e, lang); });
+    }).then(function (entry) { lsSet(EDITS_KEY, entry.value); setEdits(entry.value); return EDITS; });
   }
   function dayText(n, lang) {
     var e = EDITS.days[n] && EDITS.days[n].text && EDITS.days[n].text[lang];
@@ -474,7 +536,7 @@
     if (box.contentEditable !== 'plaintext-only') box.setAttribute('contenteditable', 'true');  /* an older browser: rich mode, normalised on input */
     function pic(tok, ids) {
       var sp = document.createElement('span'); sp.className = 'edpic'; sp.contentEditable = 'false'; sp.setAttribute('data-src', tok);
-      sp.innerHTML = ids.map(function (id) { var p = byId[id]; return p ? '<img src="' + BASE + esc(p.thumb) + '" alt="" title="' + esc(caption(p, lang) || when(p)) + '">' : '<i>' + esc(id) + '</i>'; }).join('')
+      sp.innerHTML = ids.map(function (id) { var p = byId[id]; return p ? '<img src="' + esc(src(p.thumb)) + '" alt="" title="' + esc(caption(p, lang) || when(p)) + '">' : '<i>' + esc(id) + '</i>'; }).join('')
         + '<button type="button" class="edx" tabindex="-1" aria-label="' + esc(T[lang].removeLog) + '">×</button>';
       return sp;
     }
@@ -648,7 +710,7 @@
   }
   /* the picker: the day's pictures in a grid; one tap puts its token where the cursor is */
   function pickPicture(n, lang, box) {
-    var list = photos.filter(function (p) { return n == null || dayOf(p) === n; }), used = box.value;  /* the intro and outro may use any picture */
+    var list = photos.filter(function (p) { return n == null || dayOf(p) == null || dayOf(p) === n; }), used = box.value;  /* the intro and outro may use any picture */
     var sh = sheetWrap.querySelector('.sheet'); sh.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
     sh.innerHTML = '<div class="who"><span>' + esc(T[lang].pickHint) + '</span></div><div class="pick">' + list.map(function (p) { return '<a href="#" data-pick="' + esc(p.id) + '" class="' + (used.indexOf('[[photo:' + p.id + ']]') >= 0 ? 'used' : '') + '" title="' + esc(caption(p, lang) || when(p)) + '"><img src="' + small(p) + '" alt="" loading="lazy"></a>'; }).join('') + '</div><button type="button" data-k="cancel" class="cancel">' + T[lang].cancel + '</button>';
     showSheet();
@@ -679,12 +741,12 @@
     });
     return saveText(n, texts, lang);
   }
-  function setHidden(id, hide, lang) { return postEdit({ photo: id, hide: hide }, lang).then(function () { return loadIndex(); }).then(render); }
+  function setHidden(id, hide, lang) { return postEdit({ photo: id, hide: hide }, lang).then(function () { indexPhotos(Object.values(byId)); render(); }); }
   function editCaption(id, lang) {
     var p = byId[id]; if (!p) return;
     var c = prompt(T[lang].captionPrompt, caption(p, lang)); if (c == null) return;
     var cap = {}; cap[lang] = c;
-    postEdit({ photo: id, caption: cap }, lang).then(render);
+    return postEdit({ photo: id, caption: cap }, lang).then(render);
   }
   /* long press (or right click) on a picture opens the sheet */
   sheetWrap.addEventListener('click', function (e) { if (e.target === sheetWrap) hideSheet(); });
@@ -725,7 +787,7 @@
       var done = null;
       if (k === 'add') done = togglePhoto(n, id, true, lang); else if (k === 'remove') done = togglePhoto(n, id, false, lang);
       else if (k === 'hide') done = setHidden(id, true, lang); else if (k === 'unhide') done = setHidden(id, false, lang);
-      else if (k === 'caption') editCaption(id, lang);
+      else if (k === 'caption') done = editCaption(id, lang);
       else if (k === 'place') setPlace(id, n, lang);
       else if (k === 'cover') done = postEdit({ cover: id }, lang).then(function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
       else if (k === 'uncover') done = postEdit({ cover: null }, lang);
@@ -756,11 +818,11 @@
     lastPointer = e.pointerType || 'mouse';
     var a = pressTarget(e), p = a ? null : textTarget(e); if ((!a && !p) || e.button > 0) return;
     pressed = null; pressStart = [e.clientX, e.clientY]; var x = e.clientX, y = e.clientY;
-    if (p && lastPointer !== 'mouse') p.closest('.pane').classList.add('pressing');  /* no text selection while the finger rests */
+    if (p && lastPointer !== 'mouse') p.closest('.pane, .sectext').classList.add('pressing');  /* no text selection while the finger rests */
     clearTimeout(pressTimer); pressTimer = setTimeout(function () { pressed = a || p; if (a) openSheet(a); else editAt(p, x, y); }, 550);
   }, true);
   document.addEventListener('pointermove', function (e) { if (pressTimer && pressStart && Math.hypot(e.clientX - pressStart[0], e.clientY - pressStart[1]) > 12) { clearTimeout(pressTimer); pressTimer = null; } }, true);
-  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { clearTimeout(pressTimer); pressTimer = null; if (pressed) pressEnd = Date.now(); document.querySelectorAll('.pane.pressing').forEach(function (el) { el.classList.remove('pressing'); }); }, true); });
+  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { clearTimeout(pressTimer); pressTimer = null; if (pressed) pressEnd = Date.now(); document.querySelectorAll('.pane.pressing, .sectext.pressing').forEach(function (el) { el.classList.remove('pressing'); }); }, true); });
   /* the click that follows a long press is swallowed, but only the one right after it: a tap outside the sheet a moment later must close it */
   document.addEventListener('click', function (e) { var swallow = pressed && Date.now() - pressEnd < 500; pressed = null; if (swallow) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('contextmenu', function (e) {
@@ -824,7 +886,7 @@
     });
   }
 
-  /* ---- upload: straight to /log/<user>/upload, one file at a time, then the index is re-read.
+  /* ---- upload: into the site's kitshn uploads, three at a time, then the index is re-read.
      A zip (a Google Photos album download, for one) is unpacked here entry by entry; a picture's
      sidecar JSON, when the zip has one, supplies the place and time the picture itself may lack. ---- */
   var IMG = /\.(jpe?g|png|heic|heif|webp|avif|tiff?)$/i, VID = /\.(mp4|mov|m4v|webm|3gp|mkv)$/i;
@@ -862,30 +924,177 @@
       })();
     });
   }
-  function send(f, fields, row, lang, tries) {
-    /* one picture; a failed transfer is tried again twice before the row says so, with the reason */
-    tries = tries == null ? 2 : tries;
-    return new Promise(function (resolve) {
-      var fd = new FormData(); Object.keys(fields || {}).forEach(function (k) { if (fields[k] != null) fd.append(k, String(fields[k])); }); fd.append('photo', f, f.name);
-      var xhr = new XMLHttpRequest(); xhr.open('POST', UPLOAD); xhr.withCredentials = true;
-      xhr.upload.onprogress = function (e) { if (e.lengthComputable) row.textContent = f.name + ' · ' + T[lang].uploading + ' ' + Math.round(e.loaded / e.total * 100) + ' %'; };
-      function fail(why) {
-        if (tries > 0) { row.textContent = f.name + ' · ' + T[lang].retry; setTimeout(function () { send(f, fields, row, lang, tries - 1).then(resolve); }, 1500); return; }
-        row.textContent = f.name + ' · ' + T[lang].failed + (why ? ' (' + why + ')' : ''); row.className = 'bad'; resolve(false);
+  /* ---- the browser does what the old uploader service did: it reads the time and place, makes the sizes the page
+     shows (2000 px, 800 px, a 200 px square for the map), and sends them to the site's uploads, with one row of the
+     collection `photos` per item. The row id is <user>-<id>, and the id is the start of the file's SHA-1, as before.
+     Known limits: a video goes up as it was taken (no web copy; at most MAX_BYTES), and a picture's original stays on
+     the phone. Revisit when kitshn can run a media job for a site. ---- */
+  var MAX_BYTES = 100 * 1024 * 1024;  /* uploads.maxBytes in kitshn.recipe.ts */
+  function sha1Id(buf) {
+    return crypto.subtle.digest('SHA-1', buf).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 12); });
+  }
+  /* the time and place in a JPEG's EXIF; {} when the file has none or is not a JPEG */
+  function exifOf(buf) {
+    try {
+      var v = new DataView(buf), off = 2;
+      if (v.getUint16(0) !== 0xFFD8) return {};
+      while (off + 10 <= v.byteLength) {
+        var marker = v.getUint16(off);
+        if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) return tiffInfo(v, off + 10);
+        if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA) return {};
+        off += 2 + v.getUint16(off + 2);
       }
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status < 300) { try { JSON.parse(xhr.responseText).forEach(add); } catch (e) { } row.textContent = f.name + ' · ' + T[lang].done; render(); resolve(true); }
-        else if (xhr.status === 422 || xhr.status === 400) fail(xhr.status + ' ' + xhr.responseText.slice(0, 80));
-        else fail(xhr.status + ' ' + xhr.responseText.slice(0, 80));
-      };
-      xhr.onerror = function () { fail(''); };
-      xhr.send(fd);
+    } catch (e) { }
+    return {};
+  }
+  function tiffInfo(v, t) {
+    var le = v.getUint16(t) === 0x4949, out = {};
+    function u16(o) { return v.getUint16(t + o, le); }
+    function u32(o) { return v.getUint32(t + o, le); }
+    function dir(o) { var tags = {}, n = u16(o); for (var i = 0; i < n; i++) tags[u16(o + 2 + i * 12)] = o + 2 + i * 12; return tags; }
+    function ascii(e) { var n = u32(e + 4), o = n > 4 ? u32(e + 8) : e + 8, s = ''; for (var i = 0; i < n - 1; i++) s += String.fromCharCode(v.getUint8(t + o + i)); return s; }
+    function rat(e, i) { var o = u32(e + 8) + i * 8; return u32(o) / u32(o + 4); }
+    var ifd0 = dir(u32(4)), exif = ifd0[0x8769] ? dir(u32(ifd0[0x8769] + 8)) : {}, gps = ifd0[0x8825] ? dir(u32(ifd0[0x8825] + 8)) : {};
+    var te = exif[0x9003] || exif[0x9004] || ifd0[0x0132], s = te ? ascii(te) : '';
+    if (/^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d/.test(s)) out.taken = s.slice(0, 4) + '-' + s.slice(5, 7) + '-' + s.slice(8, 10) + 'T' + s.slice(11, 19);
+    if (gps[2] && gps[4]) {
+      var lat = rat(gps[2], 0) + rat(gps[2], 1) / 60 + rat(gps[2], 2) / 3600, lon = rat(gps[4], 0) + rat(gps[4], 1) / 60 + rat(gps[4], 2) / 3600;
+      if (gps[1] && ascii(gps[1]) === 'S') lat = -lat;
+      if (gps[3] && ascii(gps[3]) === 'W') lon = -lon;
+      if (isFinite(lat) && isFinite(lon) && (lat || lon)) { out.lat = Math.round(lat * 1e6) / 1e6; out.lon = Math.round(lon * 1e6) / 1e6; }
+      if (gps[6]) { var alt = rat(gps[6], 0); if (isFinite(alt)) out.alt = Math.round(gps[5] && v.getUint8(t + gps[5] + 8) === 1 ? -alt : alt); }
+    }
+    return out;
+  }
+  /* a video's time (mvhd, seconds since 1904, UTC → the trek's local time) and place (an ISO 6709 string that phones
+     write into moov); {} when the file is not MP4 or QuickTime */
+  function videoInfo(f) {
+    function box(at) { return f.slice(at, at + 16).arrayBuffer().then(function (b) { var v = new DataView(b); if (b.byteLength < 8) return null; var size = v.getUint32(0), type = String.fromCharCode(v.getUint8(4), v.getUint8(5), v.getUint8(6), v.getUint8(7)); if (size === 1 && b.byteLength >= 16) size = v.getUint32(8) * 4294967296 + v.getUint32(12); return size >= 8 ? { at: at, size: size, type: type } : null; }); }
+    function find(at) { return at + 8 > f.size ? Promise.resolve(null) : box(at).then(function (b) { return !b ? null : b.type === 'moov' ? b : find(at + b.size); }); }
+    return find(0).then(function (moov) {
+      if (!moov || moov.size > 32 * 1024 * 1024) return {};
+      return f.slice(moov.at, moov.at + moov.size).arrayBuffer().then(function (buf) {
+        var bytes = new Uint8Array(buf), out = {}, text = '';
+        for (var i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i]);
+        var m = text.indexOf('mvhd');
+        if (m > 0) { var v = new DataView(buf, m + 4), secs = v.getUint8(0) === 1 ? v.getUint32(4) * 4294967296 + v.getUint32(8) : v.getUint32(4); if (secs > 0) out.taken = localStamp(secs - 2082844800); }
+        var g = /([+-]\d{1,2}\.\d+)([+-]\d{1,3}\.\d+)/.exec(text);
+        if (g) { out.lat = Math.round(+g[1] * 1e6) / 1e6; out.lon = Math.round(+g[2] * 1e6) / 1e6; }
+        return out;
+      });
+    }).catch(function () { return {}; });
+  }
+  /* a still as a JPEG, at most max px on the long side, or the middle square when square */
+  function jpeg(still, max, square, quality) {
+    var sw = still.width, sh = still.height, sx = 0, sy = 0;
+    if (square) { var side = Math.min(sw, sh); sx = (sw - side) / 2; sy = (sh - side) / 2; sw = sh = side; }
+    var scale = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas');
+    c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+    var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(still, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok({ blob: b, canvas: c }); else no(new Error('JPEG')); }, 'image/jpeg', quality); });
+  }
+  /* a frame of the video at 1 s (or its middle when shorter), and its length */
+  function frameOf(f) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(f), v = document.createElement('video'), timer = setTimeout(function () { done(new Error('timeout')); }, 30000);
+      function done(err, val) { clearTimeout(timer); URL.revokeObjectURL(url); v.removeAttribute('src'); if (err) no(err); else ok(val); }
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadedmetadata = function () { v.currentTime = Math.min(1, (v.duration || 0) / 2); };
+      v.onseeked = function () { createImageBitmap(v).then(function (bmp) { done(null, { still: bmp, dur: isFinite(v.duration) ? Math.round(v.duration * 10) / 10 : null }); }, done); };
+      v.onerror = function () { done(new Error('video')); };
+      v.src = url;
     });
   }
-  /* what the log already holds: the file name, or the second it was taken (the picture itself or its sidecar) */
-  function known(name, fields) {
-    var n = (name || '').toLowerCase(), t = fields && fields.taken;
-    return photos.some(function (p) { return (p.name || '').toLowerCase() === n || (t && p.taken === t); });
+  /* a file from a zip has no type, and kitshn serves a file inline only with a video type */
+  function videoType(name) {
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    return { mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', mkv: 'video/x-matroska' }[ext] || 'video/mp4';
+  }
+  /* one picture or video → its row (rec) and the files to send under rec's keys. fields: the sidecar's time and place */
+  function prepare(f, fields, lang) {
+    var video = VID.test(f.name) || /^video\//.test(f.type);
+    if (f.size > MAX_BYTES) return Promise.reject(new Error(T[lang].tooLarge));
+    return f.arrayBuffer().then(function (buf) {
+      return Promise.all([sha1Id(buf), video ? videoInfo(f) : exifOf(buf), video ? frameOf(f) : createImageBitmap(f).then(function (b) { return { still: b }; })]);
+    }).catch(function (e) { throw e && e.message === T[lang].tooLarge ? e : new Error(T[lang].cannotRead); }).then(function (r) {
+      var id = r[0], info = r[1], still = r[2].still, rec = { id: id, user: USER, name: f.name.slice(0, 80), taken: null, lat: null, lon: null };
+      /* the picture's own EXIF wins; for a video the sidecar wins, because the page already turned its clock into local time */
+      ['taken', 'lat', 'lon', 'alt'].forEach(function (k) {
+        var mine = info[k], side = (fields || {})[k] == null || fields[k] === '' ? null : (k === 'taken' ? fields[k] : Math.round(+fields[k] * 1e6) / 1e6);
+        rec[k] = video ? (side != null ? side : mine != null ? mine : null) : (mine != null ? mine : side);
+      });
+      if (rec.taken && !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(rec.taken)) rec.taken = null;
+      return jpeg(still, video ? 1280 : 2000, false, 0.86).then(function (web) {
+        return Promise.all([jpeg(web.canvas, 800, false, 0.82), jpeg(web.canvas, 200, true, 0.78)]).then(function (s) {
+          rec.w = web.canvas.width; rec.h = web.canvas.height;
+          var files = { thumb: s[0].blob, small: s[1].blob };
+          if (video) { rec.kind = 'video'; rec.dur = r[2].dur; files.file = f.type ? f : new File([f], f.name, { type: videoType(f.name) }); files.poster = web.blob; }
+          else files.file = web.blob;
+          return { rec: rec, files: files };
+        });
+      });
+    });
+  }
+  /* a call of kitshn, tried again twice on a network failure or a 5xx */
+  function retried(call, tries) {
+    return call().catch(function (e) {
+      if (tries > 0 && (!e || !e.status || e.status >= 500)) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return retried(call, tries - 1); });
+      throw e;
+    });
+  }
+  /* A lost reply can leave a committed row. Only discard files after a definite refusal or a
+     competing row. If even the read fails, leave the files intact for the next visit. */
+  async function publish(col, rowId, rec, sent) {
+    rec.uploads = sent.slice();
+    var uncertain = false;
+    try {
+      await retried(function () {
+        return col.add(rec, { id: rowId }).catch(function (e) {
+          if (!e.status || e.status >= 500) uncertain = true;
+          throw e;
+        });
+      }, 2);
+    } catch (e) {
+      if (!uncertain && e.status !== 409) throw e;
+      var saved;
+      try { saved = (await col.get(rowId)).data; }
+      catch (readError) { sent.length = 0; throw readError; }
+      if (saved.file !== rec.file) return 'skip';
+    }
+    sent.length = 0;
+    return 'done';
+  }
+  function send(f, fields, row, lang) {
+    /* The content id catches renamed files, including the frozen originals. */
+    function say(s) { row.textContent = f.name + ' · ' + s; }
+    var sent = [], k;
+    return kit().then(function (sdk) {
+      if (!sdk) throw new Error(T[lang].noSite);
+      k = sdk; say(T[lang].preparing);
+      return prepare(f, fields, lang);
+    }).then(function (item) {
+      var col = k.collection('photos'), rowId = USER + '-' + item.rec.id, keys = Object.keys(item.files);
+      if (byId[item.rec.id]) return 'skip';
+      return col.get(rowId).then(function () { return 'skip'; }, function (e) {
+        if (e.status !== 404) throw e;
+        return keys.reduce(function (chain, key, i) {
+          return chain.then(function () {
+            say(T[lang].uploading + ' ' + (i + 1) + ' / ' + keys.length);
+            var blob = item.files[key], name = key === 'file' && item.rec.kind === 'video' ? f.name : item.rec.id + { file: '.jpg', poster: '.jpg', thumb: '.t.jpg', small: '.s.jpg' }[key];
+            return retried(function () { return k.upload(blob, { filename: name }); }, 2).then(function (u) { sent.push(u.id); item.rec[key] = u.url; });
+          });
+        }, Promise.resolve()).then(function () {
+          return publish(col, rowId, item.rec, sent);
+        });
+      });
+    }).then(function (how) {
+      say(how === 'skip' ? T[lang].skipped : T[lang].done);
+      return how;
+    }, function (e) {
+      var err = refused(e, lang); say(T[lang].failed + ' (' + err.message.slice(0, 80) + ')'); row.className = 'bad'; return 'failed';
+    }).finally(function () {
+      return Promise.all(sent.map(function (id) { return k.deleteUpload(id).catch(function () { }); }));
+    });
   }
   function pool(items, n, work) {
     /* run work(item) over the list, n at a time, in order of start */
@@ -903,32 +1112,57 @@
         row.textContent = name + ' · ' + sent + ' ' + T[lang].photos + ' · ' + T[lang].done + (skipped ? ' · ' + skipped + ' ' + T[lang].skipped : '') + (failed ? ' · ' + failed + ' ' + T[lang].failed : '');
       }
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); }), pics = files.filter(function (f) { return !/\.zip$/i.test(f.name); });
-      var onlyNew = pics.filter(function (f) { return !known(f.name, null); }), skippedLoose = pics.length - onlyNew.length;
-      var loose = onlyNew.length ? pool(onlyNew, PARALLEL, function (f) { return send(f, null, rowFor(f.name), lang); }) : Promise.resolve([]);
-      loose.then(function (res) {
-        if (pics.length) { var r = rowFor(''); summary(r, T[lang].photos, res.filter(Boolean).length, skippedLoose, res.filter(function (x) { return x === false; }).length); }
+      pool(pics, PARALLEL, function (f) { return send(f, null, rowFor(f.name), lang); }).then(function (res) {
+        function count(status) { return res.filter(function (s) { return s === status; }).length; }
+        if (pics.length) summary(rowFor(''), T[lang].photos, count('done'), count('skip'), count('failed'));
         return zips.reduce(function (chain, z) {
           return chain.then(function () {
             var zrow = rowFor(z.name), sent = 0, skipped = 0, failed = 0, queue = [];
             /* the zip is read entry by entry; what the log already has is skipped, the rest goes up three at a time */
             return unzip(z, function (pic, fields, n, total) {
               zrow.textContent = z.name + ' · ' + n + ' / ' + total + (skipped ? ' · ' + skipped + ' ' + T[lang].skipped : '');
-              if (known(pic.name, fields)) { skipped++; return; }
-              var p = pool([pic], 1, function (f) { return send(f, fields, rowFor(f.name), lang); }).then(function (r) { if (r[0]) sent++; else failed++; });
+              var p = send(pic, fields, rowFor(pic.name), lang).then(function (how) {
+                if (how === 'done') sent++; else if (how === 'skip') skipped++; else failed++;
+              });
               queue.push(p); p.then(function () { queue.splice(queue.indexOf(p), 1); });
               return queue.length >= PARALLEL ? Promise.race(queue) : null;
             }).then(function () { return Promise.all(queue); })
               .then(function () { summary(zrow, z.name, sent, skipped, failed); }, function (e) { zrow.textContent = z.name + ' · ' + T[lang].failed + ' (' + (e && e.message || e) + ')'; });
           });
         }, Promise.resolve());
-      }).then(function () { loadIndex().then(render); });
+      }).then(loadIndex).then(indexPhotos).then(render);
       input.value = '';
     });
   });
-  function add(p) { if (!p || !p.id) return; byId[p.id] = p; [photos, hiddenPics].forEach(function (L) { for (var k = L.length - 1; k >= 0; k--) if (L[k].id === p.id) L.splice(k, 1); }); if (over[p.id] && over[p.id].hide) { hiddenPics.push(p); return; } photos.push(p); photos.sort(function (a, b) { return (a.taken || '9') < (b.taken || '9') ? -1 : 1; }); }
+  function indexPhotos(records) {
+    byId = Object.create(null); photos = []; hiddenPics = [];
+    records.forEach(function (p) { if (p && p.id) byId[p.id] = p; });
+    Object.values(byId).sort(function (a, b) {
+      var x = a.taken || '9', y = b.taken || '9';
+      return x < y ? -1 : x > y ? 1 : 0;
+    }).forEach(function (p) {
+      (over[p.id] && over[p.id].hide ? hiddenPics : photos).push(p);
+    });
+    indexed = true; applyCover();
+  }
+  /* the pictures: the static photos/index.json (a frozen log), then the rows of this log in the collection photos */
+  function livePhotos() {
+    return kit().then(function (k) {
+      if (!k) return lsGet(BASE + 'uploads');
+      var col = k.collection('photos'), all = [];
+      function page(cursor) {
+        return col.list({ where: { user: USER }, sort: 'createdAt', dir: 'asc', limit: 200, cursor: cursor }).then(function (res) {
+          res.rows.forEach(function (r) { all.push(r.data); });
+          return res.cursor ? page(res.cursor) : all;
+        });
+      }
+      return snapshot(BASE + 'uploads', page(null));
+    });
+  }
   function loadIndex() {
-    return fetch(BASE + 'index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
-      .then(function (list) { photos = []; hiddenPics = []; byId = {}; (Array.isArray(list) ? list : []).forEach(add); });
+    return Promise.all([frozen('index.json'), livePhotos()]).then(function (r) {
+      return (r[0] || []).concat(r[1] || []);
+    });
   }
 
   /* the route's distance (unless the log gives one) and climb for each walking day, around the chips written in the log */
@@ -1166,7 +1400,8 @@
   })();
 
   /* ---- boot ---- */
-  whoami(); loadEdits().then(loadIndex).then(render).then(function () {
+  Promise.all([loadEdits(), loadIndex(), whoami()]).then(function (r) {
+    indexPhotos(r[1]); render();
     var id = new URL(location.href).searchParams.get('photo'), p = id && byId[id]; if (!p) return;
     var n = dayOf(p), list = photos.filter(function (x) { return dayOf(x) === n; }), i = Math.max(0, list.indexOf(p));
     var st = n != null && document.querySelector('.wrap:not([hidden]) .stage[data-day="' + n + '"]'); if (st) st.scrollIntoView({ block: 'start' });
