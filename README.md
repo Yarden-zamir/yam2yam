@@ -19,6 +19,8 @@ The site is in English and Hebrew. It has:
 
 The site is built from [trek-site-template](https://github.com/Yarden-zamir/trek-site-template). Its README explains the features, the build and the configuration.
 
+[Start a new trek](https://github.com/Yarden-zamir/trek-site-template#start-a-new-trek) from the shared template.
+
 ## This repo
 
 - `trek.json` sets the route, waypoints and place names. The `journal` field names the log beside the plan.

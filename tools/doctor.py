@@ -23,7 +23,7 @@ E, W = errors.append, warns.append
 # ---- trek.json
 tp = ROOT / "trek.json"
 if not tp.exists():
-    sys.exit("no trek.json: run tools/new.py or copy trek.example.json")
+    sys.exit("Missing trek.json. Restore it or start a trek at https://github.com/Yarden-zamir/trek-site-template#start-a-new-trek")
 T = json.loads(tp.read_text())
 for k in ("slug", "name", "description", "hostname", "gpx", "timezone", "languages", "route"):
     if not T.get(k):
